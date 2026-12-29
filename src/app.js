@@ -73,8 +73,8 @@
   }
 
   // ======================= NAVIGATION =======================
-  var VIEWS = ["home", "fam", "lesson", "deal", "mod", "run", "end", "prog", "save"];
-  var TAB = { home: "home", fam: "home", lesson: "home", deal: "deal", mod: "deal", run: "home", end: "home", prog: "prog", save: "save" };
+  var VIEWS = ["home", "fam", "lesson", "deal", "mod", "run", "end", "tables", "prog", "save"];
+  var TAB = { home: "home", fam: "home", lesson: "home", deal: "deal", mod: "deal", run: "home", end: "home", tables: "tables", prog: "prog", save: "save" };
   var cur = "home";
   function show(v) {
     cur = v;
@@ -83,6 +83,7 @@
     $("nav").classList.toggle("hide", v === "run");
     window.scrollTo(0, 0);
     if (v === "home") renderHome(); if (v === "deal") renderDeal(); if (v === "prog") renderProg(); if (v === "save") renderSave();
+    if (typeof TABLES !== "undefined") { if (v === "tables") TABLES.open(); else TABLES.leave(); }
   }
   each("#nav button", function (b) { b.onclick = function () { if (run) pauseRun(); show(b.dataset.v); }; });
   each("[data-back]", function (b) { b.onclick = function () { show(b.dataset.back); }; });
