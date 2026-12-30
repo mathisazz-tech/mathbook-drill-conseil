@@ -14,8 +14,8 @@ const { chromium, devices } = require('playwright');
     const v3before = await pg.evaluate(() => localStorage.getItem('mathdrill.v3'));
     await pg.click('nav button[data-v="exh"]');
     ok(await pg.isVisible('#v-exh') && !(await pg.isVisible('#v-home')), 'onglet Exhibits affiché seul');
-    ok(await pg.locator('#exBody .plist button').count() === 100, '100 cas listés');
-    ok(await pg.locator('#exFam option').count() === 21, '20 thèmes + « tous »');
+    ok(await pg.locator('#exBody .plist button').count() === 125, '125 cas listés');
+    ok(await pg.locator('#exFam option').count() === 26, '25 thèmes + « tous »');
     await pg.screenshot({ path: 'shots/x1_liste_' + dev.replace(' ', '') + '.png' });
     // filtre par thème
     await pg.selectOption('#exFam', '16');
@@ -55,14 +55,14 @@ const { chromium, devices } = require('playwright');
     await pg.click('#exNextCase');
     // rendu de tous les exhibits, sans scroll horizontal
     let bad = [];
-    for (let k = 1; k <= 100; k++) {
+    for (let k = 1; k <= 125; k++) {
       const id = 'X' + String(k).padStart(3, '0');
       await pg.evaluate(i => EXHIBITS._start(i), id);
       const r = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, svg: [...document.querySelectorAll('#exBody .exh-svg')].map(s => s.getBoundingClientRect().width), ex: document.querySelectorAll('#exBody .exh').length, txt: document.querySelector('#exBody .exh').textContent }));
       if (r.sw > r.w || !r.ex || r.svg.some(w => w < 200 || w > r.w) || /NaN|undefined/.test(r.txt)) bad.push(id + ' ' + JSON.stringify(r).slice(0, 120));
-      if (['X031', 'X061', 'X076', 'X086', 'X004', 'X011', 'X082'].includes(id)) await pg.screenshot({ path: 'shots/x_' + id + '_' + dev.replace(' ', '') + '.png', fullPage: true });
+      if (['X031', 'X061', 'X076', 'X086', 'X004', 'X011', 'X082', 'X101', 'X105', 'X110', 'X112', 'X118'].includes(id)) await pg.screenshot({ path: 'shots/x_' + id + '_' + dev.replace(' ', '') + '.png', fullPage: true });
     }
-    ok(!bad.length, '100 exhibits rendus sans débordement ni NaN' + (bad.length ? ' : ' + bad.join(' | ') : ''));
+    ok(!bad.length, '125 exhibits rendus sans débordement ni NaN' + (bad.length ? ' : ' + bad.join(' | ') : ''));
     // sauvegarde : l'export contient exh, l'import fusionne
     await pg.evaluate(() => { localStorage.setItem('mathdrill.exhibits.v1', JSON.stringify({ v: 1, done: { X001: { at: 1, ok: 1, n: 3 } }, prefs: { fam: 0 } })); EXHIBITS._load(); });
     const n = await pg.evaluate(() => EXHIBITS.importData({ done: { X001: { at: 2, ok: 3, n: 3 }, X002: { at: 2, ok: 2, n: 3 } } }));

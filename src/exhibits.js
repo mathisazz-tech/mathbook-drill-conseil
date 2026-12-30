@@ -79,13 +79,15 @@ var EXHIBITS = (function () {
     if (s.length < 2) return "";
     return '<div class="exh-leg">' + s.map(function (se, i) { return '<span><i style="background:' + PAL[i % PAL.length] + '"></i>' + escH(se.n) + "</span>"; }).join("") + "</div>";
   }
-  function vbars(cats, series, dec, stack) {
+  function vbars(cats, series, dec, stack, o) {
+    o = o || {};
     var W = 310, H = 200, top = 20, bot = 40, left = 8, right = 8;
     var max = 0;
     cats.forEach(function (_, i) {
       if (stack) { var t = 0; series.forEach(function (s) { t += s.v[i]; }); max = Math.max(max, t); }
       else series.forEach(function (s) { max = Math.max(max, s.v[i]); });
     });
+    if (o.cap) max = Math.max(max, o.cap);
     max = max || 1;
     var ph = H - top - bot, cw = (W - left - right) / cats.length, g = '<svg viewBox="0 0 ' + W + " " + H + '" class="exh-svg" role="img">';
     g += '<line x1="' + left + '" y1="' + (H - bot) + '" x2="' + (W - right) + '" y2="' + (H - bot) + '" stroke="var(--line)"/>';
@@ -97,11 +99,11 @@ var EXHIBITS = (function () {
           var v = s.v[i], hh = v / max * ph; tot += v;
           if (v > 0) {
             g += '<rect x="' + bx + '" y="' + (y - hh) + '" width="' + bw + '" height="' + hh + '" fill="' + PAL[k % PAL.length] + '" stroke="var(--card)" stroke-width="1"/>';
-            if (hh > 13) g += txt(bx + bw / 2, y - hh / 2 + 4, fnum(v, dec), { fs: 10, fill: "#fff", b: 1 });
+            if (hh > 13) g += txt(bx + bw / 2, y - hh / 2 + 4, fnum(v, dec) + (o.pct ? " %" : ""), { fs: 10, fill: "#fff", b: 1 });
           }
           y -= hh;
         });
-        g += txt(bx + bw / 2, y - 5, fnum(tot, dec), { b: 1 });
+        if (!o.pct) g += txt(bx + bw / 2, y - 5, fnum(tot, dec), { b: 1 });
       } else {
         var n = series.length, gw = cw * 0.78, bw2 = Math.min(46, gw / n), gx = x0 + (cw - bw2 * n) / 2;
         series.forEach(function (s, k) {
@@ -112,6 +114,7 @@ var EXHIBITS = (function () {
       }
       wrapTxt(c, Math.max(6, Math.floor(cw / 6.2))).forEach(function (l, j) { g += txt(x0 + cw / 2, H - bot + 14 + j * 12, l, { fill: "var(--mute)" }); });
     });
+    if (o.cap) { var cy = H - bot - o.cap / max * ph; g += '<line x1="' + left + '" y1="' + cy + '" x2="' + (W - right) + '" y2="' + cy + '" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>' + '<rect x="' + (left + 2) + '" y="' + (cy - 16) + '" width="' + Math.min(W - left - right - 4, (o.capn || "Capacité").length * 5.6 + 8) + '" height="13" rx="3" fill="var(--card)"/>' + txt(left + 6, cy - 6, o.capn || "Capacité", { a: "start", fs: 10.5, fill: "var(--red)", b: 1 }); }
     return g + "</svg>";
   }
   function hbars(cats, s, dec) {
@@ -139,7 +142,7 @@ var EXHIBITS = (function () {
         }).join("") + "</div>" + foot(x);
       }
     }
-    return h + legend(x.s) + vbars(x.x, x.s, x.dec, x.stack) + foot(x);
+    return h + legend(x.s) + vbars(x.x, x.s, x.dec, x.stack, { pct: x.pct, cap: x.cap, capn: x.capn }) + foot(x);
   }
   function renderLine(x) {
     var W = 310, H = 190, top = 22, bot = 30, left = 20, right = 20, max = 0, min = Infinity;
@@ -158,6 +161,25 @@ var EXHIBITS = (function () {
     });
     x.x.forEach(function (c, i) { g += txt(left + i * step, H - 10, c, { fill: "var(--mute)" }); });
     return head(x) + legend(x.s) + g + "</svg>" + foot(x);
+  }
+  function renderBubbles(x) {
+    var W = 310, H = 230, l = 34, r = 14, t = 14, b = 34, xs = x.pts.map(function (p) { return p.x; }), ys = x.pts.map(function (p) { return p.y; });
+    var x0 = 0, x1 = Math.max.apply(null, xs) * 1.2, y0 = 0, y1 = Math.max.apply(null, ys) * 1.25, smax = Math.max.apply(null, x.pts.map(function (p) { return p.s; }));
+    function PX(v) { return l + (v - x0) / (x1 - x0) * (W - l - r); }
+    function PY(v) { return H - b - (v - y0) / (y1 - y0) * (H - t - b); }
+    var g = '<svg viewBox="0 0 ' + W + " " + H + '" class="exh-svg" role="img">';
+    g += '<line x1="' + l + '" y1="' + (H - b) + '" x2="' + (W - r) + '" y2="' + (H - b) + '" stroke="var(--line)"/><line x1="' + l + '" y1="' + t + '" x2="' + l + '" y2="' + (H - b) + '" stroke="var(--line)"/>';
+    [0.5, 1].forEach(function (f) { var vx = Math.round(x1 * f / 1.2), vy = Math.round(y1 * f / 1.25); g += txt(PX(vx), H - b + 13, vx, { fs: 10, fill: "var(--mute)" }) + txt(l - 4, PY(vy) + 3, vy, { fs: 10, fill: "var(--mute)", a: "end" }); });
+    g += txt((l + W - r) / 2, H - 6, x.ax[0], { fs: 10.5, fill: "var(--mute)" });
+    g += '<text x="10" y="' + ((t + H - b) / 2) + '" font-size="10.5" fill="var(--mute)" text-anchor="middle" transform="rotate(-90 10 ' + ((t + H - b) / 2) + ')">' + escH(x.ax[1]) + "</text>";
+    x.pts.forEach(function (p, i) {
+      var rr = 8 + 22 * Math.sqrt(p.s / smax);
+      g += '<circle cx="' + PX(p.x) + '" cy="' + PY(p.y) + '" r="' + rr + '" fill="' + PAL[i % PAL.length] + '" fill-opacity=".55" stroke="' + PAL[i % PAL.length] + '"/>';
+      g += txt(PX(p.x), PY(p.y) + 4, p.n, { b: 1, fs: 12 });
+    });
+    g += "</svg>";
+    var leg = '<table class="ex"><thead><tr><th></th><th class="n">' + escH(x.ax[0]) + '</th><th class="n">' + escH(x.ax[1]) + '</th><th class="n">' + escH(x.ax[2]) + "</th></tr></thead><tbody>" + x.pts.map(function (p) { return "<tr><td><b>" + escH(p.n) + '</b></td><td class="n">' + fnum(p.x) + '</td><td class="n">' + fnum(p.y) + '</td><td class="n">' + fnum(p.s) + "</td></tr>"; }).join("") + "</tbody></table>";
+    return '<div class="exh-t">' + escH(x.t) + "</div>" + g + '<div class="tblwrap">' + leg + "</div>" + foot(x);
   }
   function renderWaterfall(x) {
     var W = 300, rowH = 30, lw = 118, H = x.p.length * rowH + 8, run = 0, segs = [], lo = 0, hi = 0;
@@ -184,7 +206,7 @@ var EXHIBITS = (function () {
     return head(x) + g + "</svg>" + foot(x);
   }
   function renderExhibit(x) {
-    var body = x.k === "t" ? renderTable(x) : x.k === "b" ? renderBars(x) : x.k === "l" ? renderLine(x) : x.k === "w" ? renderWaterfall(x) : "";
+    var body = x.k === "t" ? renderTable(x) : x.k === "b" ? renderBars(x) : x.k === "l" ? renderLine(x) : x.k === "w" ? renderWaterfall(x) : x.k === "u" ? renderBubbles(x) : "";
     return '<div class="exh">' + body + "</div>";
   }
 

@@ -1,7 +1,7 @@
 // Vérification indépendante des mini-cases sur exhibits : node tests/exnode.js
 const fs = require("fs"), path = require("path");
 global.EXDATA = { cases: [], fam: {} };
-for (const f of ["exdata1", "exdata2", "exdata3", "exdata4"]) {
+for (const f of ["exdata1", "exdata2", "exdata3", "exdata4", "exdata5"]) {
   const src = fs.readFileSync(path.join(__dirname, "..", "src", f + ".js"), "utf8");
   new Function("EXDATA", "module", src)(global.EXDATA, undefined);
 }
@@ -9,7 +9,7 @@ const X = global.EXDATA;
 let fail = 0, checks = 0, warn = [];
 function bad(m) { fail++; console.log("FAIL " + m); }
 function ok(c, m) { checks++; if (!c) bad(m); }
-ok(X.cases.length === 100, "100 cas attendus, " + X.cases.length);
+ok(X.cases.length === 125, "125 cas attendus, " + X.cases.length);
 const ids = new Set();
 function nums(s) { return (String(s).replace(/(\d)[  ](?=\d{3}\b)/g, "$1").match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(",", "."))); }
 for (const c of X.cases) {
@@ -21,11 +21,11 @@ for (const c of X.cases) {
   ok(typeof c.so === "string" && c.so.length > 20, c.id + " so-what manquant");
   for (const x of c.x) {
     if (x.k === "t") { ok(x.h && x.r.every(r => r.length === x.h.length), c.id + " tableau: colonnes"); }
-    else if (x.k === "b" || x.k === "l") { ok(x.s.every(s => s.v.length === x.x.length), c.id + " graphe: séries"); }
+    else if (x.k === "b" || x.k === "l") { ok(x.s.every(s => s.v.length === x.x.length), c.id + " graphe: séries"); if (x.pct) x.x.forEach((_, i) => ok(Math.abs(x.s.reduce((a, s) => a + s.v[i], 0) - 100) < 1e-9, c.id + " barres 100 % ne font pas 100")); }
     else if (x.k === "w") {
       let run = null;
-      for (const [lab, v, t] of x.p) { if (t === "t") { if (run !== null) ok(Math.abs(run - v) < 1e-6, c.id + " waterfall ne boucle pas à " + lab + " (" + run + " vs " + v + ")"); run = v; } else run += v; }
-    } else bad(c.id + " type d'exhibit " + x.k);
+      for (const [lab, v, t] of x.p) { if (t === "t") { if (run !== null && !x.open) ok(Math.abs(run - v) < 1e-6, c.id + " waterfall ne boucle pas à " + lab + " (" + run + " vs " + v + ")"); run = v; } else run += v; }
+    } else if (x.k === "u") { ok(x.pts.length >= 2 && x.ax.length === 3, c.id + " bulles"); } else bad(c.id + " type d'exhibit " + x.k);
   }
   // corpus de nombres visibles
   const pool = new Set();
