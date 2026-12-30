@@ -73,8 +73,8 @@
   }
 
   // ======================= NAVIGATION =======================
-  var VIEWS = ["home", "fam", "lesson", "deal", "mod", "run", "end", "tables", "prog", "save"];
-  var TAB = { home: "home", fam: "home", lesson: "home", deal: "deal", mod: "deal", run: "home", end: "home", tables: "tables", prog: "prog", save: "save" };
+  var VIEWS = ["home", "fam", "lesson", "deal", "mod", "run", "end", "tables", "exh", "prog", "save"];
+  var TAB = { home: "home", fam: "home", lesson: "home", deal: "deal", mod: "deal", run: "home", end: "home", tables: "tables", exh: "exh", prog: "prog", save: "save" };
   var cur = "home";
   function show(v) {
     cur = v;
@@ -84,6 +84,7 @@
     window.scrollTo(0, 0);
     if (v === "home") renderHome(); if (v === "deal") renderDeal(); if (v === "prog") renderProg(); if (v === "save") renderSave();
     if (typeof TABLES !== "undefined") { if (v === "tables") TABLES.open(); else TABLES.leave(); }
+    if (typeof EXHIBITS !== "undefined") { if (v === "exh") EXHIBITS.open(); else EXHIBITS.leave(); }
   }
   each("#nav button", function (b) { b.onclick = function () { if (run) pauseRun(); show(b.dataset.v); }; });
   each("[data-back]", function (b) { b.onclick = function () { show(b.dataset.back); }; });
@@ -415,7 +416,7 @@
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ko); else ko(); } catch (e) { ko(); }
   }
   function fname() { var d = new Date(); return "MathDrill_sauvegarde_" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json"; }
-  function backupJSON() { var o = JSON.parse(E.exportJSON(S.events, null)); o.concepts = S.concepts; o.seen = S.seen; o.prefs = S.prefs; return JSON.stringify(o); }
+  function backupJSON() { var o = JSON.parse(E.exportJSON(S.events, null)); o.concepts = S.concepts; o.seen = S.seen; o.prefs = S.prefs; if (typeof EXHIBITS !== "undefined") o.exh = EXHIBITS.exportData(); return JSON.stringify(o); }
   function renderSave() {
     var last = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / E.DAY) : null;
     var h = '<h2 style="margin-top:4px">Sauvegarde</h2>';
@@ -440,11 +441,11 @@
     };
     $("bkCopy").onclick = function () { copyText(backupJSON(), $("cpMsg")); S.lastBackup = Date.now(); save(); };
     function doImport(txt) {
-      var r = E.importJSON(txt, S.events);
+      var r = E.importJSON(txt, S.events), exAdded = 0;
       if (r.error) { $("impMsg").textContent = r.error; return; }
       S.events = r.events;
-      try { var o = JSON.parse(txt); if (o.concepts) Object.keys(o.concepts).forEach(function (k) { S.concepts[k] = S.concepts[k] || o.concepts[k]; }); if (o.seen) Object.keys(o.seen).forEach(function (k) { S.seen[k] = 1; }); } catch (e) {}
-      save(); refold(); $("impMsg").textContent = r.added + " réponse(s) ajoutée(s), " + r.dup + " déjà présente(s)" + (r.bad ? ", " + r.bad + " ignorée(s)" : "") + ".";
+      try { var o = JSON.parse(txt); if (o.concepts) Object.keys(o.concepts).forEach(function (k) { S.concepts[k] = S.concepts[k] || o.concepts[k]; }); if (o.seen) Object.keys(o.seen).forEach(function (k) { S.seen[k] = 1; }); if (o.exh && typeof EXHIBITS !== "undefined") exAdded = EXHIBITS.importData(o.exh); } catch (e) {}
+      save(); refold(); $("impMsg").textContent = r.added + " réponse(s) ajoutée(s), " + r.dup + " déjà présente(s)" + (r.bad ? ", " + r.bad + " ignorée(s)" : "") + (exAdded ? ", " + exAdded + " mini-case(s) d'exhibits ajouté(s)" : "") + ".";
     }
     $("impFile").onchange = function () { var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { doImport(String(rd.result)); }; rd.readAsText(f); };
     $("impGo").onclick = function () { doImport($("impTxt").value); };

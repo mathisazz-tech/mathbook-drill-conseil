@@ -1,8 +1,8 @@
 import pathlib, json, hashlib
 d=pathlib.Path(__file__).parent; out=d/'dist'; out.mkdir(exist_ok=True)
 h=(d/'app3.html').read_text()
-for tag,f in [('CATALOG','catalog.js'),('LESSONS','lessons.js'),('REFLEXES','reflexes.js'),('EXPLAIN','explain.js'),('TIPS','tips.js'),('ENGINE','engine.js'),('TABLES','tables.js'),('APP','app.js')]:
-    h=h.replace('/*%s*/'%tag,(d/f).read_text())
+for tag,f in [('CATALOG','catalog.js'),('LESSONS','lessons.js'),('REFLEXES','reflexes.js'),('EXPLAIN','explain.js'),('TIPS','tips.js'),('ENGINE','engine.js'),('TABLES','tables.js'),('EXDATA',None),('EXHIBITS','exhibits.js'),('APP','app.js')]:
+    h=h.replace('/*%s*/'%tag,'\n'.join((d/x).read_text() for x in ['exdata1.js','exdata2.js','exdata3.js','exdata4.js']) if f is None else (d/f).read_text())
 (out/'index.html').write_text(h)
 ver=hashlib.sha1(h.encode()).hexdigest()[:10]
 (out/'manifest.webmanifest').write_text(json.dumps({"name":"MathDrill","short_name":"MathDrill","description":"Calcul de case : réflexes MathBook, mécanismes, Deal","start_url":"./","scope":"./","display":"standalone","background_color":"#f6f5f2","theme_color":"#1f5eff","lang":"fr","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=1))

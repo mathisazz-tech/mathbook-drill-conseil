@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
   await pg.goto('http://localhost:8777/'); await pg.waitForSelector('#goAdaptive');
   await pg.evaluate(() => localStorage.setItem('mathdrill.v3', localStorage.getItem('mathdrill.v3') || ''));
   const before = await pg.evaluate(() => localStorage.getItem('mathdrill.v3'));
-  ok(await pg.locator('nav button').count() === 5, dev + ' : 5 onglets dans la barre');
+  ok(await pg.locator('nav button').count() === 6, dev + ' : 6 onglets dans la barre');
   await pg.click('nav button[data-v="tables"]');
   ok(await pg.isVisible('#v-tables') && !(await pg.isVisible('#v-home')), 'onglet Tables affiché seul');
   ok((await pg.getAttribute('nav button[data-v="tables"]', 'class')) === 'on', 'onglet Tables surligné');

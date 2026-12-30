@@ -107,6 +107,20 @@ button.len.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)
 .tpad button.zero{grid-column:1 / span 3}
 .tlook{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}
 select{font:inherit;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.exh{margin:6px 0 10px}
+.exh-t{font-weight:700;font-size:14.5px;margin:4px 0}
+.exh-n{margin-top:2px}
+.exh-svg{width:100%;height:auto;display:block;font-family:inherit}
+.exh-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin:2px 0}
+.exh-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.exh-multi{display:grid;grid-template-columns:1fr;gap:4px}
+@media (min-width:480px){.exh-multi{grid-template-columns:1fr 1fr}}
+.exh-ask{border-left:3px solid var(--acc);padding:6px 10px;margin:8px 0;font-weight:600;font-size:15.5px}
+.exh-ask .lbl{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.exh-box{padding:6px 10px}
+.exh-done{font-size:14px;margin:4px 2px;color:var(--mute)}
+.exh-done b{color:var(--ink)}
+@media (max-width:360px){nav button{font-size:11px}nav button svg{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -170,6 +184,9 @@ select{font:inherit;padding:6px 8px;border-radius:9px;border:1px solid var(--lin
   <!-- TABLES -->
   <section id="v-tables" class="hide"><div id="tbBody"></div></section>
 
+  <!-- EXHIBITS -->
+  <section id="v-exh" class="hide"><div id="exBody"></div></section>
+
   <!-- SUIVI -->
   <section id="v-prog" class="hide"><div id="progBody"></div></section>
 
@@ -181,6 +198,7 @@ select{font:inherit;padding:6px 8px;border-radius:9px;border:1px solid var(--lin
   <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Séance</button>
   <button data-v="deal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 12h8M8 16h5"/></svg>Deal</button>
   <button data-v="tables"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8l3 3M11 8l-3 3M14 16h5M14 9.5h5M5 16h6"/></svg>Tables</button>
+  <button data-v="exh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16v-3M11 16V9M15 16v-5M19 16v-2"/></svg>Exhibits</button>
   <button data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Suivi</button>
   <button data-v="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Sauvegarde</button>
 </nav>
@@ -2238,6 +2256,1487 @@ if (typeof module !== "undefined") module.exports = TABLES;
 
 </script>
 <script>
+/* MathDrill — mini-cases sur exhibits (1/4) : familles 1 à 5.
+   Exhibits originaux, inspirés des types d'exhibits des REX et casebooks (aucun exhibit recopié). */
+var EXDATA = EXDATA || { cases: [], fam: {} };
+(function (X) {
+  "use strict";
+  function T(t, u, h, r, n) { return { k: "t", t: t, u: u, h: h, r: r, n: n }; }
+  function B(t, u, x, s, n, o) { return { k: "b", t: t, u: u, x: x, s: s, n: n, stack: !!(o && o.stack), dec: o && o.dec }; }
+  function L(t, u, x, s, n) { return { k: "l", t: t, u: u, x: x, s: s, n: n }; }
+  function K(id, f, sec, t, c, ask, x, st, so) { X.cases.push({ id: id, f: f, sec: sec, t: t, c: c, ask: ask, x: x, st: st, so: so }); }
+  Object.assign(X.fam, {
+    1: "P&L : où la marge se perd", 2: "Prix, volume, mix", 3: "Contribution à la croissance", 4: "Parts de marché", 5: "Économie client (CAC, LTV)"
+  });
+
+  // ================= 1. P&L : où la marge se perd =================
+  K("X001", 1, "Distribution d'articles de sport", "L'EBITDA a disparu",
+    "Ton client est une chaîne de 80 magasins d'articles de sport. Le CA a progressé de 10 % en deux ans, mais l'EBITDA est tombé à zéro.",
+    "« Voici le P&L simplifié. Dis-moi ce qui s'est passé. »",
+    [T("P&L simplifié", "M€", ["", "2023", "2025"], [["Chiffre d'affaires", 400, 440], ["Coût des ventes", 240, 286], ["Personnel", 60, 66], ["Loyers", 40, 44], ["Marketing", 20, 22], ["Autres frais", 20, 22], ["EBITDA", 20, 0]])],
+    [{ q: "Quel est le taux de marge brute en 2025 ?", o: ["Passer chaque poste en % du CA, sur les deux années", "Calculer la hausse de chaque poste en M€", "Faire la moyenne des postes de coûts", "Calculer l'EBITDA par magasin"], ok: 0,
+       h: "Marge brute = (CA − coût des ventes) ÷ CA.", a: 35, u: "%", tol: 0.5, e: "(440-286)/440*100",
+       m: ["2023 : (400 − 240) ÷ 400 = 160 ÷ 400 = 40 %", "2025 : (440 − 286) ÷ 440 = 154 ÷ 440 = 35 %", "Astuce : 154 ÷ 440 = 14 ÷ 40 = 0,35"],
+       p: "Comparer les postes en M€ : tout augmente avec le CA, on ne voit rien. En % du CA, seul le coût des ventes bouge." },
+     { q: "Les autres frais pèsent combien du CA en 2025, et en 2023 ?", h: "Additionne personnel, loyers, marketing et autres, puis divise par le CA.", a: 35, u: "%", tol: 0.5, e: "(66+44+22+22)/440*100",
+       m: ["2025 : 66 + 44 + 22 + 22 = 154 ; 154 ÷ 440 = 35 %", "2023 : 60 + 40 + 20 + 20 = 140 ; 140 ÷ 400 = 35 %", "Les frais suivent exactement le CA : ce n'est pas eux le problème."],
+       p: "Conclure trop vite que « les coûts ont explosé » : +14 M€ de frais, mais pour +40 M€ de CA." },
+     { q: "Quel EBITDA aurait-on en 2025 si la marge brute était restée à 40 % ?", h: "Marge brute à 40 % du CA 2025, moins les frais 2025.", a: 22, u: "M€", tol: 0.5, e: "440*0.40-(66+44+22+22)",
+       m: ["40 % × 440 = 176", "176 − 154 = 22 M€", "Écart : 5 points de marge × 440 M€ = 22 M€ perdus"],
+       p: "Oublier que les 5 points se multiplient par le CA de 2025, pas de 2023." }],
+    "Tout le problème vient de la marge brute (−5 points, soit 22 M€). Les frais sont stables à 35 % du CA. Il faut creuser trois pistes : les promotions (prix), le mix produit, les coûts d'achat.");
+
+  K("X002", 1, "Restauration rapide", "Centre-ville ou périphérie",
+    "Une chaîne de restaurants veut ouvrir 10 nouveaux points de vente. Elle hésite entre deux formats. Elle a les comptes types d'un restaurant de chaque format.",
+    "« Le centre-ville fait plus de chiffre. On part là-dessus ? »",
+    [T("Compte type d'un restaurant", "k€ et % du CA", ["", "Centre-ville", "Périphérie"], [["CA annuel (k€)", "1 200", "900"], ["Matières", "30 %", "32 %"], ["Personnel", "35 %", "30 %"], ["Loyer", "15 %", "8 %"], ["Autres", "10 %", "10 %"], ["Investissement d'ouverture (k€)", "900", "1 200"]])],
+    [{ q: "Quel EBITDA dégage un restaurant de périphérie (k€ par an) ?", o: ["Calculer la marge EBITDA en %, puis la multiplier par le CA de chaque format", "Comparer seulement les CA", "Comparer seulement les loyers", "Comparer les investissements"], ok: 0,
+       h: "Marge = 100 % − somme des coûts en % ; EBITDA = marge × CA.", a: 180, u: "k€", tol: 2, e: "900*(1-0.32-0.30-0.08-0.10)",
+       m: ["Coûts : 32 + 30 + 8 + 10 = 80 %, donc marge 20 %", "20 % × 900 = 180 k€", "Centre-ville : 30 + 35 + 15 + 10 = 90 %, marge 10 %, soit 120 k€"],
+       p: "S'arrêter au CA : le centre-ville vend 33 % de plus mais gagne 33 % de moins." },
+     { q: "Combien d'EBITDA par an gagne-t-on en ouvrant les 10 restaurants en périphérie plutôt qu'en centre-ville (k€) ?", h: "Écart d'EBITDA par restaurant × 10.", a: 600, u: "k€", tol: 5, e: "10*(180-120)",
+       m: ["180 − 120 = 60 k€ par restaurant", "× 10 = 600 k€ par an"] },
+     { q: "En combien d'années un restaurant de périphérie rembourse-t-il son investissement ?", h: "Payback = investissement ÷ EBITDA annuel.", a: 6.7, u: "ans", tol: 0.1, e: "1200/180",
+       m: ["1 200 ÷ 180 = 120 ÷ 18 = 20 ÷ 3 ≈ 6,7 ans", "Centre-ville : 900 ÷ 120 = 7,5 ans"],
+       p: "Oublier l'investissement : la périphérie coûte plus cher à ouvrir, il faut vérifier qu'elle reste meilleure." }],
+    "La périphérie gagne sur les deux critères : 180 k€ d'EBITDA contre 120, et un payback de 6,7 ans contre 7,5. Le loyer fait toute la différence. Recommandation : périphérie, à condition de vérifier que les 900 k€ de CA sont tenables partout.");
+
+  K("X003", 1, "Hôtellerie", "Le prix moyen monte, l'hôtel remplit moins",
+    "Un hôtel de 500 chambres a augmenté ses prix. Son taux d'occupation a baissé. Chaque nuit occupée coûte 30 € (ménage, linge, énergie).",
+    "« Le directeur se félicite de la hausse du prix moyen. A-t-il raison ? »",
+    [T("Indicateurs de l'hôtel", "", ["", "2024", "2025"], [["Chambres", "500", "500"], ["Taux d'occupation", "80 %", "70 %"], ["Prix moyen par nuit vendue (ADR)", "150 €", "180 €"], ["Coût variable par nuit occupée", "30 €", "30 €"]])],
+    [{ q: "Quel est le revenu par chambre disponible (RevPAR) en 2025 ?", o: ["Taux d'occupation × prix moyen", "Prix moyen seul", "Prix moyen ÷ taux d'occupation", "Nombre de chambres × prix moyen"], ok: 0,
+       h: "RevPAR = occupation × ADR : c'est ce que rapporte une chambre, vendue ou non.", a: 126, u: "€", tol: 1, e: "0.70*180",
+       m: ["2024 : 0,8 × 150 = 120 €", "2025 : 0,7 × 180 = 126 €", "+5 %"],
+       p: "Juger sur le prix moyen seul : il ne dit rien des chambres vides." },
+     { q: "Quelle marge après coûts variables fait une chambre disponible, par nuit, en 2025 ?", h: "Occupation × (prix − coût variable).", a: 105, u: "€", tol: 1, e: "0.70*(180-30)",
+       m: ["2025 : 0,7 × (180 − 30) = 0,7 × 150 = 105 €", "2024 : 0,8 × (150 − 30) = 0,8 × 120 = 96 €", "+9 %, plus que le RevPAR (+5 %)"],
+       p: "Oublier que moins de nuits occupées, c'est aussi moins de coûts variables." },
+     { q: "Combien la marge annuelle a-t-elle progressé pour tout l'hôtel (k€) ?", h: "Écart par chambre et par nuit × 500 chambres × 365 nuits.", a: 1643, u: "k€", tol: "r2", e: "(105-96)*500*365/1000",
+       m: ["105 − 96 = 9 € par chambre et par nuit", "9 × 500 = 4 500 € par nuit", "× 365 ≈ 1 640 k€ (4 500 × 365 = 1 642 500)"] }],
+    "Oui, pour l'instant : le RevPAR monte de 5 % et la marge par chambre de 9 %, soit environ 1,6 M€ de plus par an. À vérifier : la baisse d'occupation vient-elle de clients perdus durablement (fidèles, entreprises) qui feront baisser les prix plus tard ?");
+
+  K("X004", 1, "Télécoms", "Plus d'abonnés, moins de chiffre",
+    "Un opérateur mobile gagne des abonnés chaque année, mais son chiffre d'affaires baisse.",
+    "« Le marketing est content : +1 million d'abonnés. Pourtant le CFO s'inquiète. Pourquoi ? »",
+    [B("Abonnés et revenu mensuel moyen par abonné (ARPU)", "", ["2022", "2023", "2024"], [{ n: "Abonnés (M)", v: [10, 10.5, 11] }, { n: "ARPU mensuel (€)", v: [30, 28, 26] }], "Le CA de l'opérateur vient uniquement des abonnements.")],
+    [{ q: "Quel est le CA annuel 2024 (Md€) ?", o: ["Abonnés × ARPU × 12", "Abonnés × ARPU", "Abonnés + ARPU", "ARPU × 12"], ok: 0,
+       h: "L'ARPU est mensuel : il faut le multiplier par 12.", a: 3.43, u: "Md€", tol: 0.05, e: "11*26*12/1000",
+       m: ["11 M × 26 € = 286 M€ par mois", "× 12 = 3 432 M€ ≈ 3,43 Md€", "Astuce : 286 × 12 = 286 × 10 + 286 × 2 = 2 860 + 572"],
+       p: "Oublier le × 12 : un ARPU est presque toujours mensuel." },
+     { q: "Et le CA 2022 (Md€) ?", a: 3.6, u: "Md€", tol: 0.05, e: "10*30*12/1000", m: ["10 × 30 × 12 = 3 600 M€ = 3,6 Md€", "Baisse de 168 M€ soit −4,7 %"] },
+     { q: "Combien d'abonnés faudrait-il en 2024 pour garder le CA de 2022, avec un ARPU à 26 € (M) ?", h: "CA cible ÷ (ARPU × 12).", a: 11.5, u: "M", tol: 0.15, e: "3600/(26*12)",
+       m: ["26 × 12 = 312 € par abonné et par an", "3 600 ÷ 312 ≈ 11,5 M", "Astuce : 312 × 11 = 3 432 ; il reste 168, soit 168 ÷ 312 ≈ 0,5"] }],
+    "L'ARPU baisse de 13 % pendant que les abonnés montent de 10 % : la croissance est achetée par des baisses de prix. Il faudrait 500 000 abonnés de plus pour compenser. Piste : comprendre si l'ARPU baisse par guerre des prix ou par mix (offres d'entrée de gamme).");
+
+  K("X005", 1, "Fabrication de vélos", "Arrêter la gamme qui perd de l'argent ?",
+    "Un fabricant de vélos a trois gammes. Les frais fixes de l'usine sont répartis entre les gammes au prorata des m² d'atelier.",
+    "« La gamme Entrée perd de l'argent. Le DG veut l'arrêter. Qu'en penses-tu ? »",
+    [T("Résultat par gamme", "", ["", "Entrée", "Milieu", "Haut"], [["Unités vendues (k)", "50", "30", "20"], ["Prix de vente (€)", "400", "800", "1 500"], ["Coût variable unitaire (€)", "320", "560", "900"], ["Frais fixes alloués (M€)", "5", "6", "8"]], "Frais fixes = loyer de l'usine, encadrement, maintenance : ils ne disparaissent pas si une gamme s'arrête.")],
+    [{ q: "Quelle marge sur coûts variables dégage la gamme Entrée (M€) ?", o: ["(Prix − coût variable) × unités, avant frais fixes", "CA de la gamme − frais fixes alloués", "Prix × unités", "Marge unitaire seule"], ok: 0,
+       h: "Ce qui disparaît si on arrête la gamme : son CA et ses coûts variables.", a: 4, u: "M€", tol: 0.05, e: "50*(400-320)/1000",
+       m: ["400 − 320 = 80 € par vélo", "80 × 50 000 = 4 M€", "Après les 5 M€ de fixes alloués : −1 M€, d'où la « perte »"],
+       p: "Prendre le résultat après fixes alloués comme la vraie perte de la gamme." },
+     { q: "Si on arrête la gamme Entrée et que ses frais fixes restent, comment évolue le résultat total (M€) ?", h: "On perd la marge sur coûts variables, on garde les fixes.", a: -4, u: "M€", tol: 0.05, e: "-4",
+       m: ["On perd les 4 M€ de marge", "Les 5 M€ de fixes sont réalloués aux deux autres gammes", "Résultat total : −4 M€"],
+       p: "Croire qu'on gagne 1 M€ en supprimant une gamme « déficitaire »." }],
+    "Il ne faut pas arrêter la gamme : elle couvre 4 M€ de frais fixes. L'arrêter ne serait utile que si plus de 4 M€ de fixes disparaissaient vraiment, ou si l'atelier libéré servait à produire plus de vélos Milieu ou Haut.");
+
+  // ================= 2. Prix, volume, mix =================
+  K("X006", 2, "Spiritueux", "Décomposer la croissance du CA",
+    "Une marque de spiritueux vend moins de bouteilles mais plus cher.",
+    "« Le CA progresse. Est-ce grâce au prix ou au volume ? Chiffre-moi les deux effets. »",
+    [T("Ventes", "", ["", "2024", "2025"], [["Bouteilles vendues (M)", "20", "19"], ["Prix moyen par bouteille (€)", "25", "27"]])],
+    [{ q: "Quelle est la croissance du CA (%) ?", o: ["CA = volume × prix pour chaque année, puis la variation", "Additionner la variation du prix et celle du volume", "Variation du prix seule", "Moyenne des deux variations"], ok: 0,
+       h: "CA 2024 = 20 × 25 ; CA 2025 = 19 × 27.", a: 2.6, u: "%", tol: 0.2, e: "(19*27-20*25)/(20*25)*100",
+       m: ["2024 : 20 × 25 = 500 M€", "2025 : 19 × 27 = 513 M€ (20 × 27 − 27)", "+13 M€ soit 13 ÷ 500 = 2,6 %"],
+       p: "Additionner +8 % (prix) et −5 % (volume) = +3 % : il manque le terme croisé." },
+     { q: "Quel est l'effet prix (M€), calculé sur les volumes 2025 ?", h: "Hausse de prix × volumes 2025.", a: 38, u: "M€", tol: 0.5, e: "19*(27-25)", m: ["+2 € × 19 M = 38 M€"] },
+     { q: "Et l'effet volume (M€), au prix 2024 ?", h: "Variation de volume × prix 2024.", a: -25, u: "M€", tol: 0.5, e: "(19-20)*25",
+       m: ["−1 M bouteilles × 25 € = −25 M€", "Contrôle : 38 − 25 = 13 M€, la variation totale"], p: "Calculer les deux effets sur la même base : on compte deux fois ou on oublie le terme croisé." }],
+    "La croissance est uniquement due au prix (+38 M€) ; le volume recule (−25 M€). La marque monte en gamme. À surveiller : jusqu'où les consommateurs suivent la hausse de prix.");
+
+  K("X007", 2, "Cafés", "Ticket et fréquentation",
+    "Une chaîne de cafés a monté ses prix il y a deux ans.",
+    "« Le CA par café a-t-il progressé, et grâce à quoi ? »",
+    [B("Un café moyen, par jour", "", ["2023", "2025"], [{ n: "Clients par jour", v: [400, 360] }, { n: "Ticket moyen (€)", v: [6, 7] }])],
+    [{ q: "Quelle est la variation du CA par jour (%) ?", o: ["Clients × ticket pour chaque année, puis comparer", "Variation du ticket moins variation des clients", "Variation du ticket seule", "Variation des clients seule"], ok: 0,
+       h: "CA = clients × ticket.", a: 5, u: "%", tol: 0.3, e: "(360*7-400*6)/(400*6)*100",
+       m: ["2023 : 400 × 6 = 2 400 €", "2025 : 360 × 7 = 2 520 €", "+120 €, soit 120 ÷ 2 400 = 5 %"] },
+     { q: "De combien le ticket moyen a-t-il augmenté (%) ?", a: 16.7, u: "%", tol: 0.5, e: "(7-6)/6*100", m: ["1 ÷ 6 ≈ 16,7 %", "Les clients baissent de 10 %"] },
+     { q: "Si la fréquentation était restée à 400 clients, quel CA par jour aurait-on (€) ?", a: 2800, u: "€", tol: 10, e: "400*7",
+       m: ["400 × 7 = 2 800 €", "La hausse de prix a coûté 280 € par jour de clients perdus"], p: "Ne pas chiffrer le manque à gagner : c'est lui qui dit si la hausse de prix était trop forte." }],
+    "Le CA progresse de 5 %, mais la hausse de 17 % du prix a fait fuir 10 % des clients. Prochaine étape : savoir où sont partis ces clients (concurrents, consommation à la maison) et tester un prix intermédiaire.");
+
+  K("X008", 2, "Distribution automobile", "Le prix moyen baisse : brade-t-on ?",
+    "Un groupe de concessions vend des voitures neuves et d'occasion.",
+    "« Le prix moyen par voiture vendue a baissé. Le DG pense que les vendeurs bradent. »",
+    [T("Ventes", "", ["", "2024", "2025"], [["Neuf : unités", "1 000", "800"], ["Neuf : prix moyen (k€)", "30", "31"], ["Occasion : unités", "1 000", "1 400"], ["Occasion : prix moyen (k€)", "15", "15"]])],
+    [{ q: "Quel est le prix moyen 2025, tous véhicules (k€) ?", o: ["CA total ÷ unités totales", "Moyenne simple des deux prix", "Prix du neuf seul", "Prix de l'occasion seul"], ok: 0,
+       h: "CA 2025 = 800 × 31 + 1 400 × 15.", a: 20.8, u: "k€", tol: 0.1, e: "(800*31+1400*15)/(800+1400)",
+       m: ["800 × 31 = 24,8 M€ ; 1 400 × 15 = 21 M€", "45,8 M€ ÷ 2 200 voitures ≈ 20,8 k€", "2024 : 45 M€ ÷ 2 000 = 22,5 k€"] },
+     { q: "Quel serait le prix moyen 2025 avec le mix de 2024 (50 % neuf, 50 % occasion) (k€) ?", h: "Moyenne des prix 2025 pondérée 50/50.", a: 23, u: "k€", tol: 0.1, e: "(31+15)/2",
+       m: ["(31 + 15) ÷ 2 = 23 k€", "Plus haut que 22,5 : à mix constant, les prix montent"], p: "Conclure à une baisse de prix quand c'est le mix qui change." },
+     { q: "Quel est le CA total 2025 (M€) ?", a: 45.8, u: "M€", tol: 0.2, e: "800*31/1000+1400*15/1000", m: ["24,8 + 21 = 45,8 M€, contre 45 M€ en 2024"] }],
+    "Personne ne brade : les prix montent dans les deux segments. Le prix moyen baisse parce que l'occasion pèse plus lourd (64 % des ventes contre 50 %). La vraie question est la marge : l'occasion rapporte-t-elle plus ou moins par voiture ?");
+
+  K("X009", 2, "Grande distribution", "Belle année… grâce aux ouvertures",
+    "Une enseigne de supermarchés a ouvert 10 magasins en 2025, en plus de ses 80 magasins existants.",
+    "« Le CA progresse de 5,5 %. Le management parle d'une belle année. Tu es d'accord ? »",
+    [T("Chiffre d'affaires", "M€", ["", "2024", "2025"], [["80 magasins existants", "800", "784"], ["10 magasins ouverts en 2025", "–", "60"], ["Total", "800", "844"]])],
+    [{ q: "Quelle est la croissance à périmètre constant (%) ?", o: ["Comparer les seuls magasins ouverts les deux années", "Comparer les totaux", "Diviser le CA par le nombre de magasins", "Comparer les nouveaux magasins aux anciens"], ok: 0,
+       h: "Périmètre constant (like-for-like) : mêmes magasins sur les deux années.", a: -2, u: "%", tol: 0.2, e: "(784-800)/800*100",
+       m: ["784 − 800 = −16 M€", "−16 ÷ 800 = −2 %"], p: "Prendre la croissance totale : elle mélange l'activité et les ouvertures." },
+     { q: "Quel CA moyen fait un magasin existant en 2025 (M€) ?", a: 9.8, u: "M€", tol: 0.05, e: "784/80", m: ["784 ÷ 80 = 9,8 M€", "Un nouveau magasin : 60 ÷ 10 = 6 M€ (première année, souvent incomplète)"] }],
+    "Non : à périmètre constant les ventes baissent de 2 %. Toute la croissance vient des ouvertures. Il faut comprendre la baisse des magasins existants (fréquentation, panier, concurrence) avant de continuer à ouvrir.");
+
+  K("X010", 2, "Chimie de spécialité", "Croissance : quelle région, quel levier ?",
+    "Un chimiste vend un même produit en Europe et en Asie.",
+    "« Le CA a monté. D'où ça vient exactement ? »",
+    [T("Ventes par région", "", ["", "2024", "2025"], [["Europe : volume (kt)", "100", "95"], ["Europe : prix (€/t)", "1 000", "1 050"], ["Asie : volume (kt)", "50", "60"], ["Asie : prix (€/t)", "800", "760"]])],
+    [{ q: "Quelle est la croissance totale du CA (%) ?", o: ["Volume × prix par région et par année, puis total", "Moyenne des variations de prix", "Variation des volumes totaux", "Additionner les variations en %"], ok: 0,
+       h: "1 kt × 1 000 €/t = 1 M€.", a: 3.8, u: "%", tol: 0.2, e: "(95*1.05+60*0.76-(100*1+50*0.8))/(100*1+50*0.8)*100",
+       m: ["2024 : Europe 100 M€ + Asie 40 M€ = 140 M€", "2025 : Europe 95 × 1,05 = 99,75 ; Asie 60 × 0,76 = 45,6 ; total 145,35 M€", "+5,35 ÷ 140 ≈ 3,8 %"] },
+     { q: "Effet volume en Asie, au prix 2024 (M€) ?", a: 8, u: "M€", tol: 0.1, e: "(60-50)*0.8", m: ["+10 kt × 800 €/t = 8 M€"] },
+     { q: "Effet prix en Asie, sur les volumes 2025 (M€) ?", a: -2.4, u: "M€", tol: 0.1, e: "60*(0.76-0.8)", m: ["−40 €/t × 60 kt = −2,4 M€", "L'Asie gagne +5,6 M€ net ; l'Europe −0,25 M€"] }],
+    "La croissance vient des volumes asiatiques (+8 M€), en partie achetés par des baisses de prix (−2,4 M€). En Europe, la hausse de prix compense juste la perte de volume. Question suivante : la marge asiatique tient-elle à 760 €/t ?");
+
+  // ================= 3. Contribution à la croissance =================
+  K("X011", 3, "Médias", "D'où vient la croissance du groupe ?",
+    "Un groupe média a quatre activités.",
+    "« Le groupe a crû de 5 %. Qui a porté la croissance ? »",
+    [B("CA par activité", "M€", ["2024", "2025"], [{ n: "TV", v: [600, 570] }, { n: "Streaming", v: [200, 260] }, { n: "Radio", v: [100, 100] }, { n: "Événements", v: [100, 120] }], "", { stack: true })],
+    [{ q: "Quelle est la contribution du streaming à la croissance du groupe (en points) ?", o: ["Variation du streaming ÷ CA total de départ", "Croissance du streaming en %", "Part du streaming dans le CA 2025", "Variation du streaming ÷ variation totale"], ok: 0,
+       h: "Contribution = variation de l'activité ÷ CA total de l'année de départ.", a: 6, u: "points", tol: 0.2, e: "(260-200)/1000*100",
+       m: ["+60 M€ ÷ 1 000 M€ = 6 points", "Le streaming croît de 30 %, mais il ne pèse que 20 % du groupe"], p: "Confondre la croissance du streaming (+30 %) avec sa contribution (+6 points)." },
+     { q: "Contribution de la TV (points) ?", a: -3, u: "points", tol: 0.2, e: "(570-600)/1000*100", m: ["−30 ÷ 1 000 = −3 points", "Contrôle : +6 − 3 + 0 + 2 = +5 points"] },
+     { q: "Part du streaming dans le CA 2025 (%) ?", a: 24.8, u: "%", tol: 0.3, e: "260/1050*100", m: ["260 ÷ 1 050 ≈ 24,8 %"] }],
+    "Le streaming apporte +6 points, les événements +2, la TV retire 3 points. Le groupe dépend de plus en plus du streaming, qui compense le déclin de la TV.");
+
+  K("X012", 3, "Banque de détail", "Le PNB et ses moteurs",
+    "Une banque de détail voit sa marge d'intérêts baisser.",
+    "« Le PNB tient. Qu'est-ce qui le porte ? »",
+    [T("Produit net bancaire", "M€", ["", "2023", "2025"], [["Marge d'intérêts", "1 200", "1 080"], ["Commissions", "600", "720"], ["Activités de marché", "200", "240"], ["PNB total", "2 000", "2 040"]])],
+    [{ q: "Contribution des commissions à la croissance du PNB (points) ?", o: ["Variation des commissions ÷ PNB 2023", "Croissance des commissions en %", "Commissions ÷ PNB 2025", "Variation des commissions ÷ variation du PNB"], ok: 0,
+       a: 6, u: "points", tol: 0.2, e: "(720-600)/2000*100", m: ["+120 ÷ 2 000 = 6 points", "Marge d'intérêts : −120 ÷ 2 000 = −6 points ; marchés : +2 points"] },
+     { q: "Part des commissions dans le PNB 2025 (%) ?", a: 35.3, u: "%", tol: 0.5, e: "720/2040*100", m: ["720 ÷ 2 040 ≈ 35,3 % (contre 30 % en 2023)"] }],
+    "Les commissions compensent exactement la baisse de la marge d'intérêts (+6 / −6 points). La croissance de 2 % vient des marchés, activité volatile. Le modèle se déplace vers les commissions.");
+
+  K("X013", 3, "Pharmacie", "Chiffre stable… mais un brevet expire",
+    "Un laboratoire prévoit un CA stable à 3,5 Md€ d'ici 2027. Le brevet de son produit phare A expire en 2025.",
+    "« Le CA est stable sur 3 ans. Le board est rassuré. Tu l'es ? »",
+    [B("CA par produit", "M€", ["2024", "2027e"], [{ n: "Produit A", v: [2000, 800] }, { n: "Produit B", v: [1000, 1400] }, { n: "Produit C", v: [500, 900] }, { n: "Nouveaux produits", v: [0, 400] }], "", { stack: true })],
+    [{ q: "Contribution du produit A à la variation du CA (points) ?", o: ["Variation de A ÷ CA total 2024", "Variation de A en %", "Part de A en 2027", "Variation de A ÷ CA 2027"], ok: 0,
+       a: -34.3, u: "points", tol: 0.5, e: "(800-2000)/3500*100", m: ["−1 200 ÷ 3 500 ≈ −34,3 points", "Astuce : 12 ÷ 35 ≈ 0,343"] },
+     { q: "Quelle part du CA 2027 vient de produits autres que A (%) ?", a: 77.1, u: "%", tol: 0.5, e: "2700/3500*100", m: ["1 400 + 900 + 400 = 2 700", "2 700 ÷ 3 500 ≈ 77 % (contre 43 % en 2024)"] },
+     { q: "Quel taux de croissance annuel (CAGR) le plan suppose-t-il pour C sur 3 ans (%) ?", h: "Ratio 900 ÷ 500 = 1,8, puis repères (1 + g)³.", a: 21.6, u: "%", tol: 1, e: "(Math.pow(900/500,1/3)-1)*100",
+       m: ["Ratio = 1,8", "Repères : 1,2³ ≈ 1,73 ; 1,25³ ≈ 1,95", "1,8 est un peu au-dessus de 1,73 : environ 21 à 22 %"], p: "Diviser +80 % par 3 = 27 % : trop haut, la croissance se compose." }],
+    "Non : le plan suppose que B, C et les nouveaux produits remplacent 1,2 Md€ perdus sur A, avec plus de 20 % de croissance par an pour C. Il faut tester la robustesse de ces hypothèses et le risque sur le pipeline.");
+
+  K("X014", 3, "Prêt-à-porter", "Le web : croissance ou contribution ?",
+    "Une enseigne de mode vend en magasin et sur internet.",
+    "« Le web a crû de 80 %. C'est lui qui porte l'enseigne ? »",
+    [B("CA par canal", "M€", ["2024", "2025"], [{ n: "Magasins", v: [900, 870] }, { n: "Web", v: [100, 180] }])],
+    [{ q: "Contribution du web à la croissance totale (points) ?", o: ["Variation du web ÷ CA total 2024", "Croissance du web en %", "Part du web en 2025", "Croissance du web × part du web 2025"], ok: 0,
+       a: 8, u: "points", tol: 0.2, e: "(180-100)/1000*100", m: ["+80 ÷ 1 000 = 8 points", "Magasins : −30 ÷ 1 000 = −3 points ; total +5 %"], p: "Répondre « 80 % » : c'est la croissance du canal, pas sa contribution." },
+     { q: "Part du web dans le CA 2025 (%) ?", a: 17.1, u: "%", tol: 0.3, e: "180/1050*100", m: ["180 ÷ 1 050 ≈ 17,1 %"] }],
+    "Oui, le web porte la croissance (+8 points), mais il ne fait encore que 17 % du CA. La vraie question : les ventes web sont-elles prises aux magasins (cannibalisation) ou nouvelles ?");
+
+  K("X015", 3, "Restauration en franchise", "Ouvertures ou performance ?",
+    "Un réseau de restaurants est présent en France et en Espagne.",
+    "« Décompose la croissance du réseau. »",
+    [T("Réseau", "", ["", "2024", "2025"], [["France : restaurants", "400", "420"], ["France : CA moyen (M€)", "2,0", "1,9"], ["Espagne : restaurants", "100", "150"], ["Espagne : CA moyen (M€)", "1,5", "1,5"]])],
+    [{ q: "Croissance totale du réseau (%) ?", o: ["Restaurants × CA moyen par pays et par année, puis total", "Variation du nombre de restaurants", "Variation du CA moyen", "Moyenne des croissances par pays"], ok: 0,
+       a: 7.7, u: "%", tol: 0.2, e: "(420*1.9+150*1.5-(400*2+100*1.5))/(400*2+100*1.5)*100",
+       m: ["2024 : 800 + 150 = 950 M€", "2025 : 420 × 1,9 = 798 ; 150 × 1,5 = 225 ; total 1 023 M€", "+73 ÷ 950 ≈ 7,7 %"] },
+     { q: "Contribution de l'Espagne (points) ?", a: 7.9, u: "points", tol: 0.2, e: "(225-150)/950*100", m: ["+75 ÷ 950 ≈ 7,9 points", "La France retire 0,2 point"] },
+     { q: "En France, quel est l'effet de la baisse du CA moyen, à 420 restaurants (M€) ?", h: "Variation du CA moyen × nombre de restaurants 2025.", a: -42, u: "M€", tol: 0.5, e: "420*(1.9-2.0)",
+       m: ["−0,1 M€ × 420 = −42 M€", "Effet des 20 ouvertures : 20 × 2,0 = +40 M€", "Les ouvertures masquent la baisse des restaurants existants"] }],
+    "Toute la croissance vient de l'Espagne. En France, les 20 ouvertures (+40 M€) ne compensent même pas la baisse du CA par restaurant (−42 M€). Il faut traiter la performance des restaurants français avant d'ouvrir.");
+
+  // ================= 4. Parts de marché =================
+  K("X016", 4, "Glaces", "Le client grandit… moins vite que son marché",
+    "Un fabricant de glaces affiche +7 % de ventes en deux ans.",
+    "« Le client est content de ses +7 %. Tu partages son enthousiasme ? »",
+    [B("Marché et ventes du client", "M€", ["2023", "2025"], [{ n: "Marché", v: [2000, 2300] }, { n: "Client", v: [300, 322] }])],
+    [{ q: "De combien le marché a-t-il crû (%) ?", o: ["Comparer la croissance du client à celle du marché", "Regarder seulement la croissance du client", "Comparer le client au leader", "Calculer le CA par produit"], ok: 0,
+       a: 15, u: "%", tol: 0.2, e: "(2300-2000)/2000*100", m: ["+300 ÷ 2 000 = 15 %"] },
+     { q: "Part de marché du client en 2025 (%) ?", a: 14, u: "%", tol: 0.2, e: "322/2300*100", m: ["322 ÷ 2 300 = 14 %", "2023 : 300 ÷ 2 000 = 15 %"] },
+     { q: "Combien de CA manque-t-il en 2025 pour avoir gardé 15 % de part (M€) ?", a: 23, u: "M€", tol: 0.5, e: "0.15*2300-322", m: ["15 % × 2 300 = 345", "345 − 322 = 23 M€"] }],
+    "Non : le marché croît deux fois plus vite. Le client perd 1 point de part, soit 23 M€ de ventes. Il faut trouver qui gagne (concurrent, marques de distributeur) et sur quels segments.");
+
+  K("X017", 4, "Matériaux de construction", "Où se situe le client ?",
+    "Un marché de 1,5 Md€ est partagé entre quatre acteurs et une myriade de petits.",
+    "« Le client envisage de racheter D. Qu'est-ce que ça change ? »",
+    [B("Parts de marché", "%", ["A (leader)", "B (client)", "C", "D", "Autres"], [{ n: "Part de marché", v: [30, 20, 15, 10, 25] }], "Marché total : 1,5 Md€.")],
+    [{ q: "Quelle est la part de marché relative du client (par rapport au leader) ?", o: ["Part du client ÷ part du leader", "Part du leader − part du client", "Part du client ÷ 100", "Part du client ÷ part du n°3"], ok: 0,
+       a: 0.67, u: "×", tol: 0.02, e: "20/30", m: ["20 ÷ 30 ≈ 0,67", "Pour le leader, on divise par le n°2 : 30 ÷ 20 = 1,5"] },
+     { q: "CA du client (M€) ?", a: 300, u: "M€", tol: 2, e: "0.20*1500", m: ["20 % × 1 500 = 300 M€"] },
+     { q: "Part de marché relative du client après rachat de D ?", a: 1, u: "×", tol: 0.02, e: "(20+10)/30", m: ["20 + 10 = 30 %", "30 ÷ 30 = 1 : égalité avec le leader"] }],
+    "Le rachat met le client à égalité avec le leader (30 %), ce qui change son poids face aux distributeurs et ses coûts d'achat. À vérifier : le risque de concurrence (autorité) et les synergies réelles.");
+
+  K("X018", 4, "Bière", "Part en volume, part en valeur",
+    "Une brasserie mesure sa part de marché en litres et en euros.",
+    "« Pourquoi notre part en valeur est-elle plus faible que notre part en volume ? »",
+    [T("Marché de la bière", "", ["", "Marché", "Client"], [["Volume (M litres)", "1 000", "250"], ["Valeur (M€)", "2 000", "400"]])],
+    [{ q: "Quel est le prix moyen du client (€ par litre) ?", o: ["Valeur ÷ volume, pour le client et pour le marché", "Volume ÷ valeur", "Part en valeur − part en volume", "Valeur du client ÷ volume du marché"], ok: 0,
+       a: 1.6, u: "€/L", tol: 0.02, e: "400/250", m: ["400 ÷ 250 = 1,6 €/L", "Marché : 2 000 ÷ 1 000 = 2 €/L"] },
+     { q: "Indice de prix du client (marché = 100) ?", a: 80, u: "", tol: 0.5, e: "1.6/2*100", m: ["1,6 ÷ 2 = 0,8, indice 80", "Part volume 25 % ; part valeur 20 % ; 20 ÷ 25 = 0,8 aussi"] }],
+    "Le client vend 20 % moins cher que le marché : il est positionné sur l'entrée de gamme ou très promotionnel. Piste : monter en gamme (bières premium) plutôt que gagner encore du volume.");
+
+  K("X019", 4, "Transport aérien", "Part de marché : sur quel marché ?",
+    "Une compagnie aérienne opère la liaison Paris–Nice, aussi desservie par une low-cost et par le train.",
+    "« Quelle est notre part de marché sur Paris–Nice ? »",
+    [B("Voyageurs par an sur Paris–Nice", "M", ["Client", "Low-cost", "Train"], [{ n: "Voyageurs", v: [1.2, 1.5, 2.3] }], "", { dec: 1 })],
+    [{ q: "Part de marché du client sur l'aérien seul (%) ?", o: ["Définir le marché d'abord : aérien seul, ou air + train", "Prendre le seul concurrent aérien", "Prendre tous les modes sans le dire", "Comparer au train seulement"], ok: 0,
+       a: 44.4, u: "%", tol: 0.5, e: "1.2/(1.2+1.5)*100", m: ["1,2 ÷ 2,7 ≈ 44 %"] },
+     { q: "Part de marché sur l'ensemble air + train (%) ?", a: 24, u: "%", tol: 0.3, e: "1.2/5*100", m: ["1,2 ÷ 5 = 24 %"] },
+     { q: "Si le train gagne 20 % de voyageurs, pris pour moitié au client, combien de voyageurs reste-t-il au client (M) ?", a: 0.97, u: "M", tol: 0.02, e: "1.2-2.3*0.2/2", m: ["+20 % × 2,3 = +0,46 M au train", "La moitié vient du client : −0,23", "1,2 − 0,23 = 0,97 M"] }],
+    "Tout dépend du marché retenu : 44 % de l'aérien, mais 24 % du trajet Paris–Nice. Le vrai concurrent est le train ; toute amélioration du train touche directement le client.");
+
+  K("X020", 4, "Smartphones", "Un objectif de 20 % de part",
+    "Un fabricant de smartphones, n°3 du marché, vise 20 % de part de marché en 2027. Le marché croît de 5 % par an.",
+    "« Qu'est-ce que cet objectif implique pour nos ventes ? »",
+    [B("Ventes 2024 par marque", "M unités", ["A", "B", "Client", "Autres"], [{ n: "Unités", v: [60, 50, 30, 60] }])],
+    [{ q: "Quelle est la part de marché actuelle du client (%) ?", o: ["Ventes du client ÷ total du marché", "Ventes du client ÷ ventes du leader", "Ventes du client ÷ ventes de B", "Ventes du client ÷ 100"], ok: 0,
+       a: 15, u: "%", tol: 0.2, e: "30/200*100", m: ["Marché : 60 + 50 + 30 + 60 = 200 M", "30 ÷ 200 = 15 %"] },
+     { q: "Taille du marché en 2027 (M unités) ?", a: 231.5, u: "M", tol: 2, e: "200*Math.pow(1.05,3)", m: ["1,05³ : 1,05 → 1,1025 → 1,158", "200 × 1,158 ≈ 232 M"] },
+     { q: "Quelles ventes vise le client en 2027 (M unités) ?", a: 46.3, u: "M", tol: 0.6, e: "0.2*200*Math.pow(1.05,3)", m: ["20 % × 232 ≈ 46 M"] },
+     { q: "Quelle croissance annuelle des ventes du client cela suppose-t-il (%) ?", h: "Ratio 46 ÷ 30 ≈ 1,54 sur 3 ans, puis repères.", a: 15.6, u: "%", tol: 1, e: "(Math.pow(46.3/30,1/3)-1)*100",
+       m: ["Ratio ≈ 1,54", "Repère : 1,15³ ≈ 1,52", "Environ 15 à 16 % par an, trois fois la croissance du marché"] }],
+    "L'objectif suppose +15 % par an, trois fois le marché, soit 16 M d'unités prises aux concurrents. Il faut un levier clair (prix, distribution, nouveau segment) ; sinon l'objectif n'est pas crédible.");
+
+  // ================= 5. Économie client =================
+  K("X021", 5, "Paniers repas par abonnement", "Un client rapporte-t-il plus qu'il ne coûte ?",
+    "Une start-up livre des paniers repas sur abonnement. Elle dépense beaucoup en publicité pour recruter.",
+    "« Est-ce que chaque client nous rapporte plus qu'il ne nous coûte ? »",
+    [T("Économie d'un client", "", ["Indicateur", "Valeur"], [["Coût d'acquisition (CAC)", "60 €"], ["Panier moyen par livraison", "50 €"], ["Marge brute", "30 %"], ["Livraisons par mois", "2"], ["Durée de vie moyenne d'un client", "5 mois"]])],
+    [{ q: "Quelle marge brute rapporte un client par mois (€) ?", o: ["Marge par mois × durée de vie, à comparer au CAC", "Panier × durée de vie", "CAC ÷ panier", "Panier × marge"], ok: 0,
+       a: 30, u: "€", tol: 0.5, e: "50*0.3*2", m: ["50 × 30 % = 15 € par livraison", "× 2 livraisons = 30 € par mois"] },
+     { q: "Valeur d'un client sur sa durée de vie (LTV, en marge) (€) ?", a: 150, u: "€", tol: 1, e: "30*5", m: ["30 × 5 mois = 150 €"], p: "Calculer la LTV en CA (500 €) au lieu de la marge." },
+     { q: "Ratio LTV / CAC ?", a: 2.5, u: "×", tol: 0.05, e: "150/60", m: ["150 ÷ 60 = 2,5"] }],
+    "Oui, mais de peu : 2,5 € de marge pour 1 € de publicité, sous le repère de 3. Le levier le plus fort est la durée de vie : 1 mois de plus donne +30 € de LTV.");
+
+  K("X022", 5, "Salles de sport", "Que vaut un abonné ?",
+    "Une chaîne de salles de sport à bas prix.",
+    "« Combien vaut un abonné, et en combien de temps rembourse-t-il son acquisition ? »",
+    [T("Abonné type", "", ["Indicateur", "Valeur"], [["Abonnement", "30 € / mois"], ["Coût variable par abonné", "5 € / mois"], ["Taux de résiliation (churn)", "4 % par mois"], ["Coût d'acquisition", "120 €"]])],
+    [{ q: "Durée de vie moyenne d'un abonné (mois) ?", o: ["1 ÷ churn mensuel", "Churn × 12", "100 − churn", "CAC ÷ abonnement"], ok: 0,
+       a: 25, u: "mois", tol: 0.2, e: "1/0.04", m: ["1 ÷ 4 % = 25 mois"] },
+     { q: "LTV en marge (€) ?", a: 625, u: "€", tol: 3, e: "(30-5)*25", m: ["30 − 5 = 25 € par mois", "× 25 mois = 625 €"] },
+     { q: "En combien de mois le CAC est-il remboursé ?", a: 4.8, u: "mois", tol: 0.1, e: "120/25", m: ["120 ÷ 25 = 4,8 mois"] }],
+    "Un abonné vaut 625 € de marge pour 120 € de coût d'acquisition (LTV/CAC ≈ 5) et rembourse en moins de 5 mois. La chaîne peut investir plus en acquisition.");
+
+  K("X023", 5, "Place de marché en ligne", "La plateforme gagne-t-elle de l'argent ?",
+    "Une place de marché met en relation vendeurs et acheteurs et prend une commission.",
+    "« Avec 500 M€ de volume d'affaires, on doit bien gagner de l'argent ? »",
+    [T("Données annuelles", "", ["Indicateur", "Valeur"], [["Volume d'affaires (GMV)", "500 M€"], ["Commission (take rate)", "12 %"], ["Coûts de paiement", "2 % du GMV"], ["Logistique prise en charge", "4 % du GMV"], ["Marketing", "30 M€"]])],
+    [{ q: "Quel est le revenu de la plateforme (M€) ?", o: ["GMV × commission", "Le GMV", "GMV − commission", "GMV × (commission − coûts)"], ok: 0,
+       a: 60, u: "M€", tol: 0.5, e: "500*0.12", m: ["12 % × 500 = 60 M€"], p: "Prendre le GMV pour le CA : la plateforme ne garde que sa commission." },
+     { q: "Marge après coûts variables (M€) ?", a: 30, u: "M€", tol: 0.5, e: "500*(0.12-0.02-0.04)", m: ["Paiement 10 + logistique 20 = 30 M€", "60 − 30 = 30 M€"] },
+     { q: "Résultat après marketing (M€) ?", a: 0, u: "M€", tol: 0.5, e: "500*(0.12-0.02-0.04)-30", m: ["30 − 30 = 0"] }],
+    "La plateforme est à l'équilibre : sur 12 % de commission, 6 points partent en coûts variables et 6 en marketing. Leviers : hausser la commission ou réduire la logistique prise en charge.");
+
+  K("X024", 5, "Banque", "Une carte bancaire premium",
+    "Une banque veut savoir si sa carte premium est rentable par client.",
+    "« Combien nous rapporte un porteur de carte premium sur toute sa durée ? »",
+    [T("Porteur type", "", ["Indicateur", "Valeur"], [["Cotisation annuelle", "40 €"], ["Dépenses payées par carte", "10 000 € / an"], ["Commission d'interchange", "0,2 % des dépenses"], ["Coût de service", "25 € / an"], ["Coût d'acquisition", "90 €"], ["Durée de détention", "6 ans"]])],
+    [{ q: "Marge annuelle par porteur (€) ?", o: ["Cotisation + interchange − coût de service", "Cotisation seule", "Dépenses × 0,2 %", "Cotisation − coût d'acquisition"], ok: 0,
+       a: 35, u: "€", tol: 0.5, e: "40+10000*0.002-25", m: ["Interchange : 0,2 % × 10 000 = 20 €", "40 + 20 − 25 = 35 €"] },
+     { q: "Valeur nette d'un porteur sur 6 ans, après acquisition (€) ?", a: 120, u: "€", tol: 1, e: "35*6-90", m: ["35 × 6 = 210 €", "210 − 90 = 120 €"] }],
+    "Un porteur rapporte 120 € net sur 6 ans. Le levier principal est l'usage : chaque 1 000 € de dépenses en plus par an rapporte 2 € par an.");
+
+  K("X025", 5, "E-commerce", "Où mettre le budget marketing ?",
+    "Un e-commerçant répartit son budget entre trois canaux.",
+    "« On a 450 k€ de budget. Où faut-il le réallouer ? »",
+    [T("Performance par canal", "", ["Canal", "Dépense (k€)", "Nouveaux clients", "Marge sur la vie d'un client (€)"], [["Moteur de recherche", "200", "4 000", "150"], ["Réseaux sociaux", "150", "5 000", "60"], ["Affiliation", "100", "1 000", "240"]])],
+    [{ q: "Coût d'acquisition des réseaux sociaux (€ par client) ?", o: ["Dépense ÷ nouveaux clients, puis comparer à la marge de chaque client", "Comparer seulement les dépenses", "Comparer seulement les nouveaux clients", "Marge × nouveaux clients"], ok: 0,
+       a: 30, u: "€", tol: 0.5, e: "150000/5000", m: ["150 000 ÷ 5 000 = 30 €", "Recherche : 50 € ; affiliation : 100 €"] },
+     { q: "Ratio LTV / CAC du moteur de recherche ?", a: 3, u: "×", tol: 0.05, e: "150/(200000/4000)", m: ["CAC = 50 €", "150 ÷ 50 = 3"] },
+     { q: "Ratio LTV / CAC de l'affiliation ?", a: 2.4, u: "×", tol: 0.05, e: "240/(100000/1000)", m: ["CAC = 100 €", "240 ÷ 100 = 2,4", "Réseaux sociaux : 60 ÷ 30 = 2"] }],
+    "Le moteur de recherche est le plus rentable (3,0), puis l'affiliation (2,4) et les réseaux sociaux (2,0), qui recrutent beaucoup mais des clients peu fidèles. Réallouer vers la recherche, tant que son coût par client ne monte pas.");
+})(EXDATA);
+if (typeof module !== "undefined") module.exports = EXDATA;
+
+/* MathDrill — mini-cases sur exhibits (2/4) : familles 6 à 10. Exhibits originaux. */
+var EXDATA = EXDATA || { cases: [], fam: {} };
+(function (X) {
+  "use strict";
+  function T(t, u, h, r, n) { return { k: "t", t: t, u: u, h: h, r: r, n: n }; }
+  function B(t, u, x, s, n, o) { return { k: "b", t: t, u: u, x: x, s: s, n: n, stack: !!(o && o.stack), dec: o && o.dec, hz: !!(o && o.hz) }; }
+  function K(id, f, sec, t, c, ask, x, st, so) { X.cases.push({ id: id, f: f, sec: sec, t: t, c: c, ask: ask, x: x, st: st, so: so }); }
+  Object.assign(X.fam, { 6: "Point mort et coûts fixes", 7: "Capacité et goulots", 8: "Investissement et retour", 9: "Valorisation par multiples", 10: "LBO et rendement" });
+
+  // ================= 6. Point mort =================
+  K("X026", 6, "Cinéma", "Combien de spectateurs pour être rentable ?",
+    "Un exploitant ouvre un cinéma de 5 salles. Le distributeur du film reprend la moitié du prix du billet. La confiserie rapporte en plus.",
+    "« Combien de spectateurs faut-il par an pour couvrir les coûts ? »",
+    [T("Hypothèses du cinéma", "", ["Indicateur", "Valeur"], [["Frais fixes annuels", "1,2 M€"], ["Prix moyen du billet", "10 €"], ["Part reversée au distributeur", "50 %"], ["Marge confiserie par spectateur", "3 €"], ["Salles × places", "5 × 200"], ["Séances par salle et par jour", "4"], ["Jours d'ouverture", "360"]])],
+    [{ q: "Quelle marge garde le cinéma par spectateur (€) ?", o: ["Calculer la marge par spectateur, puis fixes ÷ marge", "Fixes ÷ prix du billet", "Fixes ÷ nombre de places", "Prix × places"], ok: 0,
+       a: 8, u: "€", tol: 0.1, e: "10*0.5+3", m: ["Billet : 10 × 50 % = 5 €", "+ confiserie 3 € = 8 €"], p: "Oublier la part du distributeur : le cinéma ne garde pas 10 €." },
+     { q: "Combien de spectateurs au point mort (milliers par an) ?", a: 150, u: "k", tol: 1, e: "1200/8", m: ["1 200 k€ ÷ 8 € = 150 k spectateurs"] },
+     { q: "Quel taux de remplissage des places cela suppose-t-il (%) ?", h: "Places disponibles par an = salles × places × séances × jours.", a: 10.4, u: "%", tol: 0.3, e: "150000/(5*200*4*360)*100",
+       m: ["5 × 200 × 4 × 360 = 1 440 000 places par an", "150 000 ÷ 1 440 000 ≈ 10,4 %", "Astuce : 150 ÷ 1 440 ≈ 15 ÷ 144 ≈ 0,104"] }],
+    "Le point mort est à 150 000 spectateurs, soit 10 % de remplissage : c'est atteignable (un cinéma remplit souvent 15 à 20 %). La confiserie pèse lourd : 3 € sur 8 de marge.");
+
+  K("X027", 6, "Santé", "Un centre dentaire",
+    "Un groupe ouvre un centre dentaire. Le centre est ouvert 250 jours par an. Un fauteuil permet au maximum 12 actes par jour.",
+    "« Combien de fauteuils faut-il pour être rentable ? »",
+    [T("Hypothèses", "", ["Indicateur", "Valeur"], [["Frais fixes annuels", "900 k€"], ["Prix moyen d'un acte", "120 €"], ["Coûts variables", "40 % du prix"], ["Jours d'ouverture", "250"], ["Actes max par fauteuil et par jour", "12"]])],
+    [{ q: "Marge par acte (€) ?", o: ["Marge par acte, puis actes au point mort, puis fauteuils nécessaires", "Fixes ÷ prix", "Fauteuils × actes × prix", "Prix × 40 %"], ok: 0,
+       a: 72, u: "€", tol: 0.5, e: "120*0.6", m: ["120 × 60 % = 72 €"] },
+     { q: "Actes par an au point mort ?", a: 12500, u: "actes", tol: 50, e: "900000/72", m: ["900 000 ÷ 72 = 12 500", "Astuce : 72 × 12 500 = 72 × 100 000 ÷ 8 = 900 000"] },
+     { q: "Actes par jour au point mort ?", a: 50, u: "actes", tol: 0.5, e: "12500/250", m: ["12 500 ÷ 250 = 50"] },
+     { q: "Nombre minimal de fauteuils ?", a: 5, u: "fauteuils", tol: 0, e: "Math.ceil(50/12)", m: ["50 ÷ 12 ≈ 4,2", "On arrondit au-dessus : 5 fauteuils"], p: "Arrondir à 4 : on ne peut pas avoir 0,2 fauteuil." }],
+    "Il faut 50 actes par jour, donc au moins 5 fauteuils, avec un remplissage de 83 % (50 ÷ 60). C'est tendu : prévoir 6 fauteuils ou viser des actes plus chers.");
+
+  K("X028", 6, "Logiciel freemium", "Le modèle gratuit est-il tenable ?",
+    "Un éditeur propose une application gratuite et une version payante. Seuls 5 % des utilisateurs paient.",
+    "« Combien d'utilisateurs payants faut-il pour couvrir nos coûts fixes ? »",
+    [T("Hypothèses", "", ["Indicateur", "Valeur"], [["Frais fixes", "6 M€ / an"], ["Prix de la version payante", "10 € / mois"], ["Coût variable par utilisateur payant", "2 € / mois"], ["Coût variable par utilisateur gratuit", "0,40 € / mois"], ["Part d'utilisateurs payants", "5 %"]])],
+    [{ q: "Sans compter les gratuits, combien de payants au point mort (milliers) ?", o: ["Marge annuelle par payant, puis fixes ÷ marge", "Fixes ÷ prix mensuel", "Fixes × 5 %", "Utilisateurs × prix"], ok: 0,
+       a: 62.5, u: "k", tol: 0.5, e: "6000/((10-2)*12)", m: ["(10 − 2) × 12 = 96 € par an", "6 000 k€ ÷ 96 = 62,5 k payants"] },
+     { q: "Combien coûtent par an les gratuits qui accompagnent un payant (€) ?", h: "Avec 5 % de payants, il y a 19 gratuits par payant.", a: 91.2, u: "€", tol: 0.5, e: "19*0.4*12",
+       m: ["95 % ÷ 5 % = 19 gratuits par payant", "19 × 0,40 = 7,60 € par mois", "× 12 = 91,2 € par an"] },
+     { q: "En comptant les gratuits, combien de payants au point mort (milliers) ?", a: 1250, u: "k", tol: 15, e: "6000/(96-91.2)",
+       m: ["Marge nette par payant : 96 − 91,2 = 4,8 € par an", "6 000 k€ ÷ 4,8 = 1 250 k payants", "Soit 25 M d'utilisateurs au total"] }],
+    "Le modèle ne tient pas : les gratuits mangent 95 % de la marge des payants. Il faut soit réduire le coût d'un gratuit, soit convertir beaucoup plus (à 10 % de payants, il n'y a plus que 9 gratuits par payant).");
+
+  K("X029", 6, "Transport aérien", "Remplissage au point mort d'un vol",
+    "Une compagnie étudie une ligne opérée en avion de 180 places.",
+    "« À partir de combien de passagers le vol est-il rentable ? Et si on baisse les prix de 10 % ? »",
+    [T("Un vol", "", ["Indicateur", "Valeur"], [["Places", "180"], ["Coût complet du vol", "18 000 €"], ["Prix moyen du billet", "120 €"]], "Le coût du vol ne dépend presque pas du nombre de passagers.")],
+    [{ q: "Combien de passagers au point mort ?", o: ["Coût du vol ÷ prix moyen", "Places × prix", "Coût ÷ places", "Prix ÷ coût"], ok: 0,
+       a: 150, u: "passagers", tol: 0.5, e: "18000/120", m: ["18 000 ÷ 120 = 150"] },
+     { q: "Taux de remplissage au point mort (%) ?", a: 83.3, u: "%", tol: 0.5, e: "150/180*100", m: ["150 ÷ 180 = 5/6 ≈ 83 %"] },
+     { q: "Avec des prix baissés de 10 %, remplissage au point mort (%) ?", a: 92.6, u: "%", tol: 0.5, e: "18000/108/180*100",
+       m: ["Nouveau prix : 108 €", "18 000 ÷ 108 ≈ 167 passagers", "167 ÷ 180 ≈ 93 %"] }],
+    "Le vol est rentable à 83 % de remplissage. Une baisse de prix de 10 % pousse le point mort à 93 % : il faudrait presque remplir l'avion. La baisse n'a de sens que si elle fait gagner beaucoup de passagers.");
+
+  K("X030", 6, "Logistique", "Faut-il automatiser l'entrepôt ?",
+    "Un logisticien hésite à automatiser son entrepôt. Ses volumes croissent de 10 % par an.",
+    "« À partir de quel volume l'automatisation devient-elle rentable, et quand y serons-nous ? »",
+    [T("Deux options", "", ["", "Manuel", "Automatisé"], [["Coût fixe annuel", "200 k€", "1 000 k€"], ["Coût par colis", "2,00 €", "0,40 €"]], "Volume actuel : 400 k colis par an.")],
+    [{ q: "À partir de combien de colis l'automatisation coûte-t-elle moins cher (milliers) ?", o: ["Écart de fixes ÷ écart de coût par colis", "Somme des fixes ÷ somme des coûts", "Fixe automatisé ÷ coût manuel", "Comparer les coûts au volume actuel seulement"], ok: 0,
+       a: 500, u: "k", tol: 2, e: "(1000-200)/(2-0.4)", m: ["800 k€ de fixes en plus", "1,60 € économisés par colis", "800 ÷ 1,6 = 500 k colis"] },
+     { q: "Dans combien d'années dépasse-t-on ce seuil ?", a: 3, u: "ans", tol: 0, e: "3", m: ["400 → 440 → 484 → 532", "On dépasse 500 k la 3ᵉ année"] },
+     { q: "Coût par colis automatisé à 600 k colis (€) ?", a: 2.07, u: "€", tol: 0.03, e: "1000/600+0.4", m: ["1 000 ÷ 600 ≈ 1,67 €", "+ 0,40 = 2,07 € (contre 200 ÷ 600 + 2 = 2,33 € en manuel)"] }],
+    "L'automatisation devient rentable à 500 k colis, atteints dans 3 ans. Si le projet prend 2 ans, il faut lancer maintenant. Risque : un ralentissement de la croissance repousserait le seuil.");
+
+  // ================= 7. Capacité et goulots =================
+  K("X031", 7, "Boulangerie industrielle", "Trouver le goulot",
+    "Une ligne de production enchaîne trois postes. Elle tourne 8 heures par jour. La demande est de 7 000 kg par jour.",
+    "« Le client veut absorber 20 % de demande en plus. Que faut-il faire ? »",
+    [B("Capacité par poste", "kg/h", ["Pétrissage", "Cuisson", "Emballage"], [{ n: "Capacité", v: [1200, 900, 1000] }], "Les postes sont en série : chaque kilo passe par les trois.", { hz: true })],
+    [{ q: "Quelle est la capacité de la ligne (kg par jour) ?", o: ["Capacité du poste le plus lent × heures", "Somme des capacités × heures", "Moyenne des capacités × heures", "Capacité du poste le plus rapide × heures"], ok: 0,
+       a: 7200, u: "kg", tol: 10, e: "900*8", m: ["Goulot : la cuisson, 900 kg/h", "900 × 8 = 7 200 kg par jour"], p: "Additionner les postes : ils sont en série, pas en parallèle." },
+     { q: "Taux d'utilisation du goulot aujourd'hui (%) ?", a: 97.2, u: "%", tol: 0.3, e: "7000/7200*100", m: ["7 000 ÷ 7 200 ≈ 97 %"] },
+     { q: "Avec +20 % de demande, combien d'heures par jour doit tourner la cuisson ?", a: 9.33, u: "h", tol: 0.05, e: "7000*1.2/900", m: ["7 000 × 1,2 = 8 400 kg", "8 400 ÷ 900 ≈ 9,3 h"] }],
+    "La cuisson est le goulot, déjà à 97 %. Pour +20 %, il faut 9,3 h de cuisson par jour : allonger la cuisson d'environ 1h20 (équipe décalée) coûte bien moins qu'un nouveau four. Les autres postes suivent : pétrissage 7 h, emballage 8,4 h.");
+
+  K("X032", 7, "Hôpital", "Plus de patients sans plus de lits",
+    "Un hôpital de 200 lits veut accueillir plus de patients sans construire.",
+    "« Combien de patients de plus si on réduit la durée moyenne de séjour à 4 jours ? »",
+    [T("Activité", "", ["Indicateur", "Valeur"], [["Lits", "200"], ["Taux d'occupation cible", "85 %"], ["Durée moyenne de séjour (DMS)", "5 jours"]])],
+    [{ q: "Combien de patients par an aujourd'hui ?", o: ["Journées-lits disponibles × occupation ÷ durée de séjour", "Lits × 365", "Lits ÷ durée de séjour", "Lits × occupation × durée"], ok: 0,
+       a: 12410, u: "patients", tol: "r1", e: "200*365*0.85/5", m: ["200 × 85 % = 170 lits occupés en moyenne", "170 × 365 = 62 050 journées", "÷ 5 jours = 12 410 patients"] },
+     { q: "Patients supplémentaires par an avec une DMS de 4 jours ?", a: 3103, u: "patients", tol: "r2", e: "200*365*0.85/4-200*365*0.85/5", m: ["62 050 ÷ 4 ≈ 15 510", "15 510 − 12 410 ≈ 3 100 patients (+25 %)"] }],
+    "Réduire la DMS d'un jour libère 25 % de capacité, soit environ 3 100 patients par an, l'équivalent de 50 lits. Levier : sorties plus rapides (soins de suite, hospitalisation à domicile).");
+
+  K("X033", 7, "Centre d'appels", "Dimensionner les équipes",
+    "Un service client reçoit 12 000 appels par jour.",
+    "« Combien de conseillers faut-il, et combien en économiserait un nouvel outil ? »",
+    [T("Données", "", ["Indicateur", "Valeur"], [["Appels par jour", "12 000"], ["Durée moyenne d'un appel", "6 min"], ["Temps productif par conseiller", "7 h / jour"], ["Taux d'occupation des conseillers", "80 %"]])],
+    [{ q: "Combien d'heures d'appels par jour ?", o: ["Charge totale en heures ÷ heures utiles par conseiller", "Appels ÷ conseillers", "Appels × 7 h", "Durée × conseillers"], ok: 0,
+       a: 1200, u: "h", tol: 5, e: "12000*6/60", m: ["12 000 × 6 min = 72 000 min = 1 200 h"] },
+     { q: "Combien de conseillers faut-il ?", a: 215, u: "conseillers", tol: 1, e: "Math.ceil(1200/(7*0.8))", m: ["Heures utiles : 7 × 80 % = 5,6 h", "1 200 ÷ 5,6 ≈ 214,3, donc 215"] },
+     { q: "Si l'outil ramène la durée d'appel à 5 minutes, combien de conseillers économise-t-on ?", a: 36, u: "conseillers", tol: 1, e: "Math.ceil(1200/5.6)-Math.ceil(1000/5.6)", m: ["1 000 h ÷ 5,6 ≈ 178,6, donc 179", "215 − 179 = 36"] }],
+    "Il faut 215 conseillers. Une minute de moins par appel en économise 36 (−17 %). Si un conseiller coûte 40 k€, l'outil vaut jusqu'à 1,4 M€ par an.");
+
+  K("X034", 7, "Station de ski", "Pourquoi les files d'attente ?",
+    "Une station reçoit 9 000 skieurs les jours de pic. Chaque skieur fait en moyenne 8 montées sur 6 heures de ski.",
+    "« Les clients se plaignent des files d'attente. Faut-il une nouvelle remontée ? »",
+    [B("Débit des remontées", "personnes/h", ["Télésiège A", "Télésiège B", "Téléski C"], [{ n: "Débit", v: [2400, 1800, 900] }], "", { hz: true })],
+    [{ q: "Combien de montées sont demandées par heure ?", o: ["Comparer montées demandées par heure et débit total", "Skieurs ÷ remontées", "Débit × 6 h", "Skieurs × 8"], ok: 0,
+       a: 12000, u: "montées/h", tol: 50, e: "9000*8/6", m: ["9 000 × 8 = 72 000 montées", "÷ 6 h = 12 000 par heure"] },
+     { q: "Débit total des remontées (par heure) ?", a: 5100, u: "personnes/h", tol: 10, e: "2400+1800+900", m: ["2 400 + 1 800 + 900 = 5 100"] },
+     { q: "Ratio demande / capacité ?", a: 2.35, u: "×", tol: 0.05, e: "12000/5100", m: ["12 000 ÷ 5 100 ≈ 2,35"] }],
+    "La demande dépasse 2,3 fois la capacité : les skieurs passent plus de temps en file qu'à skier, et font en réalité bien moins de 8 montées. Une remontée de plus ne suffit pas ; il faut aussi lisser la demande (forfaits à horaires, prix les jours de pic).");
+
+  K("X035", 7, "Restaurant", "Accélérer la rotation des tables",
+    "Un restaurant sert le dîner de 19 h à 22 h. Ticket moyen : 35 €.",
+    "« Que gagnerait-on à faire passer la durée du repas de 1 h 30 à 1 h ? »",
+    [T("Salle", "", ["Indicateur", "Valeur"], [["Tables", "40 tables de 4"], ["Service du soir", "3 h"], ["Durée moyenne d'un repas", "1 h 30"], ["Taux de remplissage des places", "75 %"], ["Ticket moyen", "35 €"]])],
+    [{ q: "Combien de couverts servis par soir aujourd'hui ?", o: ["Places × rotations × remplissage", "Tables × 4", "Places × 3 h", "Tables × remplissage"], ok: 0,
+       a: 240, u: "couverts", tol: 1, e: "160*(3/1.5)*0.75", m: ["160 places", "3 h ÷ 1 h 30 = 2 rotations : 320 couverts possibles", "× 75 % = 240"] },
+     { q: "CA du dîner par soir (€) ?", a: 8400, u: "€", tol: 20, e: "240*35", m: ["240 × 35 = 8 400 €"] },
+     { q: "CA supplémentaire par soir avec des repas d'une heure, au même remplissage (€) ?", a: 4200, u: "€", tol: 20, e: "160*3*0.75*35-8400", m: ["3 rotations : 160 × 3 × 75 % = 360 couverts", "+120 couverts × 35 € = 4 200 €"] }],
+    "Une heure de repas au lieu de 1 h 30 pourrait ajouter 50 % de CA, mais seulement si la demande existe le soir (clients refusés aujourd'hui). Sinon on remplit moins. Vérifier les refus de réservation.");
+
+  // ================= 8. Investissement et retour =================
+  K("X036", 8, "Industrie", "Panneaux solaires sur l'usine",
+    "Une usine envisage de couvrir son toit de panneaux solaires.",
+    "« Le projet vaut-il le coup ? »",
+    [T("Projet", "", ["Indicateur", "Valeur"], [["Investissement", "2 M€"], ["Économie d'électricité", "400 k€ / an"], ["Durée de vie", "20 ans"], ["Facteur d'annuité 20 ans à 8 %", "≈ 9,8"]], "Facteur d'annuité : valeur actuelle de 1 € reçu chaque année pendant 20 ans.")],
+    [{ q: "Délai de récupération (ans) ?", o: ["Investissement ÷ économie annuelle", "Économie ÷ investissement", "Investissement × durée", "Durée ÷ investissement"], ok: 0,
+       a: 5, u: "ans", tol: 0.05, e: "2000/400", m: ["2 000 ÷ 400 = 5 ans"] },
+     { q: "Valeur actuelle nette à 8 % (M€) ?", a: 1.92, u: "M€", tol: 0.05, e: "0.4*9.8-2", m: ["0,4 × 9,8 = 3,92 M€", "3,92 − 2 = 1,92 M€"], p: "Prendre 0,4 × 20 = 8 M€ : sans actualisation, on surestime fortement." }],
+    "Oui : remboursé en 5 ans sur 20, VAN de 1,9 M€ à 8 %. Risques : prix futur de l'électricité, état du toit, rendement des panneaux qui baisse avec le temps.");
+
+  K("X037", 8, "Industrie agroalimentaire", "Remplacer une machine",
+    "Une ligne produit 10 M€ de marchandises par an. La machine actuelle est vieille et génère beaucoup de rebuts.",
+    "« Faut-il remplacer la machine ? »",
+    [T("Comparaison", "", ["", "Machine actuelle", "Nouvelle machine"], [["Investissement", "–", "1,5 M€"], ["Maintenance annuelle", "300 k€", "100 k€"], ["Taux de rebut", "4 %", "1 %"]], "Production : 10 M€ par an ; un produit rebuté est perdu.")],
+    [{ q: "Économie annuelle totale (k€) ?", o: ["Additionner l'économie de maintenance et celle de rebuts", "Économie de maintenance seule", "Écart de rebut en points seulement", "Investissement ÷ maintenance"], ok: 0,
+       a: 500, u: "k€", tol: 2, e: "(300-100)+0.03*10000", m: ["Maintenance : 300 − 100 = 200 k€", "Rebuts : 3 points × 10 M€ = 300 k€", "Total : 500 k€"] },
+     { q: "Délai de récupération (ans) ?", a: 3, u: "ans", tol: 0.05, e: "1500/500", m: ["1 500 ÷ 500 = 3 ans"] }],
+    "La machine est remboursée en 3 ans, dont 60 % grâce à la baisse des rebuts. Point à vérifier : l'arrêt de la ligne pendant l'installation.");
+
+  K("X038", 8, "Distribution", "Rénover tout le parc de magasins ?",
+    "Une enseigne a rénové 5 magasins tests. Elle compare leur CA à celui des magasins non rénovés.",
+    "« Le CA des magasins rénovés progresse de 8 %. On lance la rénovation des 50 magasins ? »",
+    [T("Test de rénovation", "", ["Indicateur", "Valeur"], [["Croissance du CA, magasins rénovés", "+8 %"], ["Croissance du CA, magasins non rénovés", "+1 %"], ["CA moyen d'un magasin", "5 M€"], ["Marge sur coûts variables", "40 %"], ["Coût de rénovation par magasin", "400 k€"], ["Magasins du parc", "50"]])],
+    [{ q: "Quel gain de CA par magasin attribuer à la rénovation (k€) ?", o: ["Écart de croissance avec les magasins non rénovés × CA", "+8 % × CA", "+1 % × CA", "+9 % × CA"], ok: 0,
+       a: 350, u: "k€", tol: 2, e: "(0.08-0.01)*5000", m: ["8 − 1 = 7 points vraiment dus à la rénovation", "7 % × 5 M€ = 350 k€"], p: "Prendre +8 % : 1 point aurait eu lieu de toute façon." },
+     { q: "Marge additionnelle par magasin (k€) ?", a: 140, u: "k€", tol: 1, e: "350*0.4", m: ["350 × 40 % = 140 k€"] },
+     { q: "Délai de récupération (ans) ?", a: 2.86, u: "ans", tol: 0.05, e: "400/140", m: ["400 ÷ 140 ≈ 2,9 ans"] }],
+    "Le payback est de moins de 3 ans par magasin : on peut lancer, en commençant par les magasins qui ressemblent le plus aux tests. Limite : 5 magasins est un petit échantillon, et l'effet nouveauté peut s'estomper.");
+
+  K("X039", 8, "Énergie", "Deux projets, une seule enveloppe",
+    "Une entreprise ne peut financer qu'un projet sur deux. Taux d'actualisation : 10 %.",
+    "« Lequel choisir ? »",
+    [T("Flux de trésorerie", "M€", ["Année", "0", "1", "2"], [["Projet A", "−100", "60", "60"], ["Projet B", "−100", "0", "130"]], "Facteurs d'actualisation à 10 % : année 1 ≈ 0,91 ; année 2 ≈ 0,83.")],
+    [{ q: "VAN du projet A (M€) ?", o: ["Actualiser chaque flux et additionner", "Additionner les flux sans actualiser", "Comparer seulement les flux de l'année 2", "Comparer les délais de récupération seulement"], ok: 0,
+       a: 4.4, u: "M€", tol: 0.5, e: "-100+60*0.91+60*0.83", m: ["60 × 0,91 = 54,6 ; 60 × 0,83 = 49,8", "−100 + 54,6 + 49,8 = 4,4 M€"] },
+     { q: "VAN du projet B (M€) ?", a: 7.9, u: "M€", tol: 0.5, e: "-100+130*0.83", m: ["130 × 0,83 = 107,9", "−100 + 107,9 = 7,9 M€"] },
+     { q: "Délai de récupération du projet A (ans) ?", a: 1.67, u: "ans", tol: 0.05, e: "1+40/60", m: ["Après l'année 1, il reste 40 à récupérer", "40 ÷ 60 = 0,67, soit 1,67 an"] }],
+    "B crée plus de valeur (7,9 contre 4,4 M€), mais A rembourse plus vite (1,7 an contre 2). Choisir B, sauf si l'entreprise a une contrainte de trésorerie ou si le flux de l'année 2 de B est incertain.");
+
+  K("X040", 8, "Flotte d'entreprise", "Passer la flotte à l'électrique",
+    "Une entreprise a 500 véhicules de service, gardés 6 ans.",
+    "« Passer à l'électrique coûte plus cher à l'achat. Est-ce rentable ? »",
+    [T("Coûts par véhicule", "k€", ["", "Thermique", "Électrique"], [["Prix d'achat", "30", "40"], ["Énergie par an", "4,0", "1,5"], ["Entretien par an", "1,5", "0,8"]], "Durée de détention : 6 ans ; flotte : 500 véhicules.")],
+    [{ q: "Économie annuelle par véhicule (k€) ?", o: ["Économies annuelles, puis payback et gain sur la durée", "Comparer les prix d'achat", "Comparer l'énergie seule", "Additionner tous les coûts sans les durées"], ok: 0,
+       a: 3.2, u: "k€", tol: 0.05, e: "(4-1.5)+(1.5-0.8)", m: ["Énergie : 4 − 1,5 = 2,5", "Entretien : 1,5 − 0,8 = 0,7", "Total : 3,2 k€ par an"] },
+     { q: "Délai de récupération du surcoût (ans) ?", a: 3.1, u: "ans", tol: 0.05, e: "10/3.2", m: ["10 ÷ 3,2 ≈ 3,1 ans"] },
+     { q: "Gain total sur 6 ans pour la flotte (M€) ?", a: 4.6, u: "M€", tol: 0.05, e: "(3.2*6-10)*500/1000", m: ["3,2 × 6 = 19,2 k€ d'économies", "− 10 k€ de surcoût = 9,2 k€", "× 500 = 4,6 M€"] }],
+    "Oui : le surcoût est remboursé en 3 ans et la flotte gagne 4,6 M€ sur 6 ans, sans compter la valeur de revente. Risques : prix de l'électricité, bornes de recharge à installer.");
+
+  // ================= 9. Valorisation par multiples =================
+  K("X041", 9, "Équipement industriel", "Valoriser par les comparables",
+    "Un fonds veut valoriser une cible avec un EBITDA de 50 M€ et une dette nette de 150 M€.",
+    "« À combien valorises-tu les fonds propres de la cible ? »",
+    [T("Sociétés comparables", "M€", ["Société", "Valeur d'entreprise", "EBITDA"], [["A", "1 200", "100"], ["B", "900", "90"], ["C", "1 100", "100"], ["D", "2 000", "160"]])],
+    [{ q: "Quel est le multiple VE/EBITDA médian ?", o: ["Calculer chaque multiple, puis prendre la médiane", "Somme des VE ÷ somme des EBITDA", "Le multiple le plus haut", "VE moyenne ÷ EBITDA de la cible"], ok: 0,
+       a: 11.5, u: "×", tol: 0.1, e: "(11+12)/2", m: ["A 12 ; B 10 ; C 11 ; D 12,5", "Rangés : 10 ; 11 ; 12 ; 12,5", "Médiane : (11 + 12) ÷ 2 = 11,5"] },
+     { q: "Valeur d'entreprise de la cible (M€) ?", a: 575, u: "M€", tol: 3, e: "11.5*50", m: ["11,5 × 50 = 575 M€"] },
+     { q: "Valeur des fonds propres (M€) ?", a: 425, u: "M€", tol: 3, e: "11.5*50-150", m: ["575 − 150 = 425 M€"], p: "Oublier de retirer la dette nette : la VE revient aux prêteurs et aux actionnaires." }],
+    "Fonds propres autour de 425 M€ (fourchette 350 à 475 M€ avec les multiples extrêmes 10× et 12,5×). Il faut vérifier que les comparables ont la même croissance et la même marge.");
+
+  K("X042", 9, "Agroalimentaire coté", "Valoriser par le PER",
+    "Une société a un résultat net de 60 M€ et 10 M d'actions.",
+    "« Quel prix par action justifient les comparables ? »",
+    [T("Comparables cotés", "€", ["Société", "Cours", "Bénéfice par action"], [["A", "40", "2"], ["B", "30", "2"], ["C", "45", "3"]])],
+    [{ q: "PER moyen des comparables ?", o: ["Cours ÷ bénéfice par action pour chacun, puis la moyenne", "Moyenne des cours", "Bénéfice ÷ cours", "Somme des cours ÷ 3"], ok: 0,
+       a: 16.7, u: "×", tol: 0.1, e: "(20+15+15)/3", m: ["A : 20 ; B : 15 ; C : 15", "Moyenne : 50 ÷ 3 ≈ 16,7"] },
+     { q: "Valeur des fonds propres (M€) ?", a: 1000, u: "M€", tol: 10, e: "60*50/3", m: ["16,7 × 60 = 1 000 M€ (50 ÷ 3 × 60 = 1 000)"] },
+     { q: "Prix par action (€) ?", a: 100, u: "€", tol: 1, e: "1000/10", m: ["1 000 ÷ 10 = 100 €", "Contrôle : bénéfice par action 6 € × 16,7 = 100 €"] }],
+    "Environ 100 € par action avec le PER moyen, 90 € avec la médiane (15). L'écart vient de A, qui cote cher : comprendre pourquoi (croissance ?) avant de le garder.");
+
+  K("X043", 9, "Distribution spécialisée", "La prime d'une offre publique",
+    "Un acheteur propose 65 € par action pour une société cotée à 50 €. La cible a 20 M d'actions, une dette nette de 300 M€ et un EBITDA de 150 M€.",
+    "« Quel multiple paie-t-on vraiment ? »",
+    [T("Cible", "", ["Indicateur", "Valeur"], [["Cours avant l'offre", "50 €"], ["Prix offert", "65 €"], ["Nombre d'actions", "20 M"], ["Dette nette", "300 M€"], ["EBITDA", "150 M€"]])],
+    [{ q: "Prime offerte (%) ?", o: ["(Prix offert − cours) ÷ cours", "(Prix offert − cours) ÷ prix offert", "Prix offert ÷ EBITDA", "Cours ÷ prix offert"], ok: 0,
+       a: 30, u: "%", tol: 0.3, e: "(65-50)/50*100", m: ["15 ÷ 50 = 30 %"] },
+     { q: "Valeur d'entreprise implicite (M€) ?", a: 1600, u: "M€", tol: 5, e: "65*20+300", m: ["Fonds propres : 65 × 20 = 1 300", "+ dette nette 300 = 1 600 M€"] },
+     { q: "Multiple VE/EBITDA payé ?", a: 10.7, u: "×", tol: 0.1, e: "1600/150", m: ["1 600 ÷ 150 ≈ 10,7×", "Avant l'offre : 1 300 ÷ 150 ≈ 8,7×"] }],
+    "L'acheteur paie 10,7× l'EBITDA, contre 8,7× avant l'offre. Pour que l'opération crée de la valeur, il faut des synergies qui couvrent les 300 M€ de prime.");
+
+  K("X044", 9, "Matériaux", "Somme des parties",
+    "Un groupe coté a trois activités. Sa capitalisation boursière est de 900 M€ et sa dette nette de 1 200 M€.",
+    "« Un activiste dit que le groupe vaut plus découpé. A-t-il raison ? »",
+    [T("Activités", "", ["Activité", "EBITDA (M€)", "Multiple des pure players"], [["Ciment", "200", "7×"], ["Granulats", "100", "9×"], ["Négoce", "50", "5×"]])],
+    [{ q: "Valeur d'entreprise par somme des parties (M€) ?", o: ["EBITDA × multiple par activité, puis additionner", "EBITDA total × multiple moyen", "Capitalisation + dette", "EBITDA total × multiple le plus haut"], ok: 0,
+       a: 2550, u: "M€", tol: 10, e: "200*7+100*9+50*5", m: ["1 400 + 900 + 250 = 2 550 M€"] },
+     { q: "Valeur des fonds propres (M€) ?", a: 1350, u: "M€", tol: 10, e: "2550-1200", m: ["2 550 − 1 200 = 1 350 M€"] },
+     { q: "Décote du cours par rapport à la somme des parties (%) ?", a: 33.3, u: "%", tol: 0.5, e: "(1350-900)/1350*100", m: ["(1 350 − 900) ÷ 1 350 = 450 ÷ 1 350 = 1/3"] }],
+    "Le marché valorise le groupe un tiers sous la somme de ses parties. L'activiste a un argument, mais une scission coûte (frais, synergies perdues, impôts) : il faut chiffrer ces coûts face aux 450 M€ d'écart.");
+
+  K("X045", 9, "Logiciel", "Quel multiple de CA retenir ?",
+    "Une société de logiciels a 50 M€ de revenus récurrents annuels (ARR) et croît de 40 % par an.",
+    "« Combien vaut-elle ? »",
+    [T("Comparables", "", ["Société", "VE / CA", "Croissance"], [["A", "8×", "20 %"], ["B", "10×", "30 %"], ["C", "12×", "40 %"]])],
+    [{ q: "Valeur avec le comparable de même croissance (M€) ?", o: ["Choisir le comparable qui croît comme la cible", "Prendre la moyenne des trois", "Prendre le plus bas par prudence", "Ignorer la croissance"], ok: 0,
+       a: 600, u: "M€", tol: 3, e: "12*50", m: ["C croît de 40 %, comme la cible", "12 × 50 = 600 M€"] },
+     { q: "Valeur avec le multiple moyen (M€) ?", a: 500, u: "M€", tol: 3, e: "10*50", m: ["Moyenne : (8 + 10 + 12) ÷ 3 = 10×", "10 × 50 = 500 M€"], p: "Moyenner des sociétés qui ne croissent pas pareil sous-évalue la cible." }],
+    "Dans le logiciel, le multiple suit la croissance : environ 2× de multiple pour 10 points de croissance ici. Valeur autour de 600 M€, à condition que la croissance de 40 % soit durable.");
+
+  // ================= 10. LBO et rendement =================
+  K("X046", 10, "Services aux entreprises", "Le rendement d'un LBO",
+    "Un fonds rachète une société et la revend 5 ans plus tard.",
+    "« Quel rendement fait le fonds ? »",
+    [T("Opération", "M€", ["", "Entrée", "Sortie (5 ans)"], [["EBITDA", "50", "70"], ["Multiple VE/EBITDA", "10×", "10×"], ["Dette nette", "300", "150"]])],
+    [{ q: "Valeur d'entreprise à la sortie (M€) ?", o: ["VE, puis fonds propres = VE − dette, à l'entrée et à la sortie", "EBITDA × 5 ans", "Dette ÷ EBITDA", "Multiple × dette"], ok: 0,
+       a: 700, u: "M€", tol: 3, e: "70*10", m: ["70 × 10 = 700 M€"] },
+     { q: "Fonds propres à la sortie (M€) ?", a: 550, u: "M€", tol: 3, e: "700-150", m: ["700 − 150 = 550 M€", "Entrée : 500 − 300 = 200 M€"] },
+     { q: "Multiple de mise (MOIC) ?", a: 2.75, u: "×", tol: 0.03, e: "550/200", m: ["550 ÷ 200 = 2,75×"] },
+     { q: "TRI (%) ?", h: "Repères sur 5 ans : 1,2⁵ ≈ 2,5 ; 1,25⁵ ≈ 3.", a: 22.4, u: "%", tol: 1, e: "(Math.pow(2.75,1/5)-1)*100", m: ["2,75 est entre 2,5 (20 %) et 3 (25 %), à mi-chemin", "TRI ≈ 22 %"], p: "Diviser 175 % par 5 = 35 % : on oublie la composition." }],
+    "Le fonds fait 2,75× sa mise, soit environ 22 % par an, au-dessus du seuil habituel de 20 %. Le rendement vient de la croissance de l'EBITDA et du désendettement, à multiple constant.");
+
+  K("X047", 10, "Services aux entreprises", "D'où vient la création de valeur ?",
+    "Même opération que le cas précédent : entrée à 10× un EBITDA de 50 M€ avec 300 M€ de dette ; sortie à 10× un EBITDA de 70 M€ avec 150 M€ de dette.",
+    "« Le fonds veut savoir ce qui a créé la valeur. »",
+    [T("Opération", "M€", ["", "Entrée", "Sortie"], [["EBITDA", "50", "70"], ["Multiple", "10×", "10×"], ["Valeur d'entreprise", "500", "700"], ["Dette nette", "300", "150"], ["Fonds propres", "200", "550"]])],
+    [{ q: "Valeur créée par la croissance de l'EBITDA (M€) ?", o: ["Séparer croissance d'EBITDA, variation de multiple et désendettement", "Fonds propres de sortie seulement", "Variation de la VE seulement", "Variation de la dette seulement"], ok: 0,
+       a: 200, u: "M€", tol: 2, e: "(70-50)*10", m: ["+20 M€ d'EBITDA × 10 = 200 M€"] },
+     { q: "Valeur créée par le désendettement (M€) ?", a: 150, u: "M€", tol: 2, e: "300-150", m: ["300 − 150 = 150 M€", "Multiple inchangé : 0"] },
+     { q: "Part de la création de valeur due à l'EBITDA (%) ?", a: 57.1, u: "%", tol: 0.5, e: "200/350*100", m: ["Total : 550 − 200 = 350 M€", "200 ÷ 350 ≈ 57 %"] }],
+    "57 % de la valeur vient de la croissance opérationnelle, 43 % du remboursement de la dette, rien du multiple. C'est un LBO « sain » : il ne dépend pas d'une hausse des multiples à la sortie.");
+
+  K("X048", 10, "Distribution B2B", "Combien payer pour viser 20 % de TRI ?",
+    "Un fonds vise 20 % de TRI sur 5 ans. Il pense revendre l'entreprise avec 400 M€ de fonds propres. Les banques prêtent 5× l'EBITDA de 40 M€.",
+    "« Quel prix maximum peut-on payer ? »",
+    [T("Hypothèses", "", ["Indicateur", "Valeur"], [["Fonds propres à la sortie", "400 M€"], ["Durée", "5 ans"], ["TRI visé", "20 %"], ["EBITDA actuel", "40 M€"], ["Levier bancaire", "5× l'EBITDA"]], "Repère : 1,2⁵ ≈ 2,49.")],
+    [{ q: "Multiple de mise exigé (MOIC) ?", o: ["MOIC exigé, puis fonds propres max, puis VE max = fonds propres + dette", "400 × 20 %", "EBITDA × 5", "400 ÷ 5 ans"], ok: 0,
+       a: 2.49, u: "×", tol: 0.03, e: "Math.pow(1.2,5)", m: ["1,2⁵ ≈ 2,49"] },
+     { q: "Fonds propres maximum à investir (M€) ?", a: 161, u: "M€", tol: 3, e: "400/Math.pow(1.2,5)", m: ["400 ÷ 2,49 ≈ 160 M€", "Astuce : 400 ÷ 2,5 = 160"] },
+     { q: "Valeur d'entreprise maximum (M€) ?", a: 361, u: "M€", tol: 4, e: "400/Math.pow(1.2,5)+5*40", m: ["Dette : 5 × 40 = 200", "160 + 200 = 360 M€"] },
+     { q: "Multiple d'entrée maximum (VE/EBITDA) ?", a: 9, u: "×", tol: 0.1, e: "(400/Math.pow(1.2,5)+200)/40", m: ["360 ÷ 40 = 9×"] }],
+    "Le fonds peut payer jusqu'à 9× l'EBITDA. Au-delà, il ne tient plus ses 20 % de TRI, sauf si la dette est plus forte ou la sortie meilleure.");
+
+  K("X049", 10, "Industrie", "Combien de dette lever ?",
+    "Un fonds structure la dette d'un LBO. Les banques imposent deux limites.",
+    "« Combien de dette peut-on lever au maximum ? »",
+    [T("Contraintes bancaires", "", ["Indicateur", "Valeur"], [["EBITDA", "80 M€"], ["Levier maximum (dette ÷ EBITDA)", "5×"], ["Taux d'intérêt", "6 %"], ["Couverture minimum (EBITDA ÷ intérêts)", "3×"]])],
+    [{ q: "Dette maximum selon le levier (M€) ?", o: ["Calculer la dette max sous chaque contrainte, puis garder la plus basse", "Prendre la plus haute des deux", "EBITDA × 6 %", "Additionner les deux limites"], ok: 0,
+       a: 400, u: "M€", tol: 2, e: "5*80", m: ["5 × 80 = 400 M€"] },
+     { q: "Dette maximum selon la couverture des intérêts (M€) ?", a: 444, u: "M€", tol: 4, e: "80/3/0.06", m: ["Intérêts max : 80 ÷ 3 ≈ 26,7 M€", "26,7 ÷ 6 % ≈ 444 M€"] },
+     { q: "Dette maximum retenue (M€) ?", a: 400, u: "M€", tol: 2, e: "Math.min(400,444)", m: ["La plus basse : 400 M€ (le levier contraint)"] }],
+    "Le levier est la contrainte qui bloque : 400 M€. Si les taux montaient à 7 %, la couverture limiterait à 381 M€ et deviendrait la contrainte.");
+
+  K("X050", 10, "Santé", "L'effet d'un dividende intermédiaire",
+    "Un fonds a investi 100 M€. Il prévoit de revendre au bout de 5 ans pour 220 M€. Il étudie un dividende de 60 M€ versé en année 3.",
+    "« Le dividende améliore-t-il le rendement ? »",
+    [T("Flux pour le fonds", "M€", ["Année", "0", "3", "5"], [["Sans dividende", "−100", "0", "220"], ["Avec dividende", "−100", "60", "220"]], "Repères sur 5 ans : 1,15⁵ ≈ 2,01 ; 1,2⁵ ≈ 2,49.")],
+    [{ q: "MOIC sans dividende ?", o: ["Somme reçue ÷ mise, puis TRI avec les repères", "Mise ÷ somme reçue", "Sortie − mise", "Sortie ÷ 5 ans"], ok: 0,
+       a: 2.2, u: "×", tol: 0.02, e: "220/100", m: ["220 ÷ 100 = 2,2×"] },
+     { q: "MOIC avec dividende ?", a: 2.8, u: "×", tol: 0.02, e: "(220+60)/100", m: ["(220 + 60) ÷ 100 = 2,8×"] },
+     { q: "TRI sans dividende (%) ?", a: 17.1, u: "%", tol: 1, e: "(Math.pow(2.2,1/5)-1)*100", m: ["2,2 entre 2,01 (15 %) et 2,49 (20 %), aux 4/10", "TRI ≈ 17 %"] }],
+    "Sans dividende, 2,2× soit environ 17 % de TRI. Le dividende ajoute 0,6× et, versé tôt, augmente encore plus le TRI. À vérifier : la dette levée pour le payer doit rester supportable.");
+})(EXDATA);
+if (typeof module !== "undefined") module.exports = EXDATA;
+
+/* MathDrill — mini-cases sur exhibits (3/4) : familles 11 à 15. Exhibits originaux. */
+var EXDATA = EXDATA || { cases: [], fam: {} };
+(function (X) {
+  "use strict";
+  function T(t, u, h, r, n) { return { k: "t", t: t, u: u, h: h, r: r, n: n }; }
+  function B(t, u, x, s, n, o) { return { k: "b", t: t, u: u, x: x, s: s, n: n, stack: !!(o && o.stack), dec: o && o.dec, hz: !!(o && o.hz) }; }
+  function L(t, u, x, s, n) { return { k: "l", t: t, u: u, x: x, s: s, n: n }; }
+  function K(id, f, sec, t, c, ask, x, st, so) { X.cases.push({ id: id, f: f, sec: sec, t: t, c: c, ask: ask, x: x, st: st, so: so }); }
+  Object.assign(X.fam, { 11: "Sizing à partir d'une enquête", 12: "Benchmark de coûts", 13: "Pricing et élasticité", 14: "Rétention et churn", 15: "Scénarios et espérance" });
+
+  // ================= 11. Sizing à partir d'une enquête =================
+  K("X051", 11, "Mobilité urbaine", "Le marché des trottinettes en libre-service",
+    "Un opérateur veut entrer dans une ville de 2 M d'adultes. Une enquête donne l'usage des trottinettes. Un trajet coûte 3 €.",
+    "« Quelle est la taille du marché dans cette ville ? »",
+    [B("Enquête : fréquence chez les utilisateurs", "% des utilisateurs", ["1 trajet / sem.", "3 trajets / sem.", "5 trajets / sem."], [{ n: "Part", v: [50, 30, 20] }], "15 % des adultes utilisent des trottinettes en libre-service.")],
+    [{ q: "Combien de trajets fait un utilisateur par semaine, en moyenne ?", o: ["Moyenne pondérée des fréquences, puis utilisateurs × trajets × prix", "Moyenne simple des fréquences", "Fréquence la plus courante", "Population × 3 €"], ok: 0,
+       a: 2.4, u: "trajets", tol: 0.05, e: "0.5*1+0.3*3+0.2*5", m: ["0,5 × 1 + 0,3 × 3 + 0,2 × 5 = 0,5 + 0,9 + 1 = 2,4"], p: "Moyenne simple (1 + 3 + 5) ÷ 3 = 3 : on ignore que la moitié n'en fait qu'un." },
+     { q: "Combien de trajets par an dans la ville (M) ?", a: 37.4, u: "M", tol: 0.8, e: "2*0.15*2.4*52", m: ["Utilisateurs : 15 % × 2 M = 300 k", "300 k × 2,4 = 720 k trajets par semaine", "× 52 ≈ 37,4 M"] },
+     { q: "Taille du marché (M€) ?", a: 112, u: "M€", tol: 2.5, e: "2*0.15*2.4*52*3", m: ["37,4 × 3 ≈ 112 M€"] }],
+    "Marché d'environ 110 M€ par an. Les 20 % d'utilisateurs quotidiens font 42 % des trajets (1 sur 2,4) : ce sont eux qu'il faut capter (abonnements).");
+
+  K("X052", 11, "Alimentation animale", "Le marché des croquettes pour chiens",
+    "Un fabricant de croquettes veut estimer son marché en France.",
+    "« Estime le marché des croquettes pour chiens, en volume et en valeur. »",
+    [T("Données", "", ["Indicateur", "Valeur"], [["Foyers en France", "30 M"], ["Foyers avec au moins un chien", "25 %"], ["Chiens par foyer équipé", "1"], ["Croquettes par chien et par jour", "0,3 kg"], ["Prix moyen", "3 € / kg"]])],
+    [{ q: "Combien de chiens (M) ?", o: ["Foyers × taux d'équipement × chiens par foyer, puis consommation × prix", "Foyers × prix", "Population × 25 %", "Foyers × 0,3 kg"], ok: 0,
+       a: 7.5, u: "M", tol: 0.05, e: "30*0.25", m: ["30 × 25 % = 7,5 M"] },
+     { q: "Volume annuel (milliers de tonnes) ?", a: 821, u: "kt", tol: 15, e: "7.5*0.3*365", m: ["7,5 M × 0,3 kg = 2,25 M kg par jour", "× 365 ≈ 821 M kg = 821 kt"], p: "Perdre trois zéros : 1 kt = 1 M kg." },
+     { q: "Marché en valeur (Md€) ?", a: 2.46, u: "Md€", tol: 0.05, e: "7.5*0.3*365*3/1000", m: ["821 kt × 3 €/kg ≈ 2,46 Md€"] }],
+    "Environ 820 000 tonnes et 2,5 Md€. Contrôles : les chiens ne mangent pas tous que des croquettes (pâtée, restes), donc le chiffre est un plafond.");
+
+  K("X053", 11, "Équipement de bureau", "Les machines à café en entreprise",
+    "Un fabricant de machines à café professionnelles veut estimer ses ventes annuelles possibles. Une machine dure 5 ans.",
+    "« Quel est le marché annuel des machines à café en entreprise ? »",
+    [T("Parc d'entreprises", "", ["Taille", "Entreprises (k)", "Machines par entreprise", "Taux d'équipement"], [["10–49 salariés", "150", "1", "40 %"], ["50–249 salariés", "25", "3", "60 %"], ["250 et plus", "5", "10", "80 %"]], "Prix moyen d'une machine : 2 000 €.")],
+    [{ q: "Parc installé (milliers de machines) ?", o: ["Parc installé par segment, puis ventes = parc ÷ durée de vie", "Entreprises × prix", "Entreprises × machines, sans taux d'équipement", "Parc × durée de vie"], ok: 0,
+       a: 145, u: "k", tol: 1, e: "150*1*0.4+25*3*0.6+5*10*0.8", m: ["150 × 1 × 40 % = 60", "25 × 3 × 60 % = 45", "5 × 10 × 80 % = 40", "Total : 145 k machines"] },
+     { q: "Machines vendues par an (milliers) ?", a: 29, u: "k", tol: 0.3, e: "145/5", m: ["145 ÷ 5 ans = 29 k par an"], p: "Prendre le parc pour les ventes annuelles : on surestime 5 fois." },
+     { q: "Marché annuel (M€) ?", a: 58, u: "M€", tol: 0.5, e: "29*2", m: ["29 k × 2 000 € = 58 M€"] }],
+    "Marché de remplacement d'environ 58 M€ par an, plus les premiers équipements (60 % des petites entreprises n'ont pas de machine : c'est le gisement de croissance).");
+
+  K("X054", 11, "Biens de consommation", "Du sondage d'intention aux ventes",
+    "Un fabricant teste un nouveau produit à 40 € auprès de sa cible de 5 M de personnes.",
+    "« Combien peut-on vendre la première année ? »",
+    [B("Intention d'achat", "% des sondés", ["Certainement", "Probablement", "Peut-être", "Non"], [{ n: "Réponses", v: [10, 20, 30, 40] }], "Règle de conversion habituelle : 75 % des « certainement », 25 % des « probablement », 5 % des « peut-être » achètent vraiment.")],
+    [{ q: "Quel taux d'achat réel estimer (%) ?", o: ["Pondérer chaque réponse par son taux de conversion", "Additionner « certainement » et « probablement »", "Prendre tous les « oui »", "Prendre les « certainement » seulement"], ok: 0,
+       a: 14, u: "%", tol: 0.2, e: "10*0.75+20*0.25+30*0.05", m: ["10 × 0,75 = 7,5", "20 × 0,25 = 5", "30 × 0,05 = 1,5", "Total : 14 %"], p: "Prendre les intentions au pied de la lettre (30 % ou 60 %) : les gens surestiment toujours." },
+     { q: "Nombre d'acheteurs (milliers) ?", a: 700, u: "k", tol: 5, e: "5000*0.14", m: ["14 % × 5 M = 700 k"] },
+     { q: "CA de la première année (M€) ?", a: 28, u: "M€", tol: 0.3, e: "5*0.14*40", m: ["700 k × 40 € = 28 M€"] }],
+    "Environ 28 M€ la première année, si tout le monde connaît le produit. En pratique, il faut multiplier par la notoriété et la distribution atteintes (souvent 30 à 60 % la première année).");
+
+  K("X055", 11, "Événementiel", "Le marché des réceptions de mariage",
+    "Un groupe de lieux de réception veut connaître sa part du marché des mariages. Son CA mariage est de 45 M€.",
+    "« Quelle est notre part de marché ? »",
+    [T("Données", "", ["Indicateur", "Valeur"], [["Mariages par an", "240 000"], ["Budget moyen d'un mariage", "15 000 €"], ["Part du budget pour la réception (salle + traiteur)", "50 %"]])],
+    [{ q: "Marché total des mariages (Md€) ?", o: ["Marché total, puis la part réception, puis la part du client", "CA du client ÷ budget moyen", "Mariages × part du client", "Budget × 50 %"], ok: 0,
+       a: 3.6, u: "Md€", tol: 0.05, e: "240000*15000/1e9", m: ["240 000 × 15 000 = 3,6 Md€"] },
+     { q: "Marché de la réception (Md€) ?", a: 1.8, u: "Md€", tol: 0.05, e: "3.6*0.5", m: ["3,6 × 50 % = 1,8 Md€"] },
+     { q: "Part de marché du client sur la réception (%) ?", a: 2.5, u: "%", tol: 0.1, e: "45/1800*100", m: ["45 ÷ 1 800 = 2,5 %"], p: "Rapporter au marché total des mariages (1,25 %) : le client ne vend pas les robes." }],
+    "Le client a 2,5 % d'un marché très fragmenté de 1,8 Md€ : il y a de la place pour une stratégie de consolidation (rachat de lieux indépendants).");
+
+  // ================= 12. Benchmark de coûts =================
+  K("X056", 12, "Transport aérien", "L'écart de coût avec la low-cost",
+    "Une compagnie classique compare ses coûts à ceux de deux concurrents.",
+    "« Combien d'économies faudrait-il pour être au niveau de la low-cost ? »",
+    [T("Coûts et capacité", "", ["Compagnie", "Coûts totaux (Md€)", "Sièges-km offerts (Md)"], [["Client", "4,0", "50"], ["Low-cost", "2,4", "40"], ["Concurrent B", "3,0", "40"]])],
+    [{ q: "Coût par siège-km du client (centimes) ?", o: ["Ramener les coûts à une unité commune : coût par siège-km", "Comparer les coûts totaux", "Comparer les sièges-km", "Coûts ÷ nombre d'avions"], ok: 0,
+       a: 8, u: "c€", tol: 0.1, e: "4/50*100", m: ["4 Md€ ÷ 50 Md = 0,08 € = 8 c€"] },
+     { q: "Coût par siège-km de la low-cost (centimes) ?", a: 6, u: "c€", tol: 0.1, e: "2.4/40*100", m: ["2,4 ÷ 40 = 0,06 € = 6 c€", "Concurrent B : 7,5 c€"] },
+     { q: "Économie nécessaire pour être au niveau de la low-cost (Md€) ?", a: 1, u: "Md€", tol: 0.02, e: "(0.08-0.06)*50", m: ["2 c€ × 50 Md de sièges-km = 1 Md€", "Soit −25 % des coûts"] }],
+    "L'écart est de 25 % (1 Md€). Une partie est structurelle (réseau, hubs, service à bord) : il faut séparer ce qui se rattrape (productivité, achats) de ce qui tient au modèle.");
+
+  K("X057", 12, "Distribution", "Productivité du personnel en magasin",
+    "Une enseigne compare ses magasins à ceux d'un concurrent de format similaire. Une heure travaillée coûte 25 € chargée.",
+    "« Quel est le potentiel d'économie sur le personnel ? »",
+    [T("Magasin moyen", "", ["", "Client", "Concurrent"], [["CA annuel", "50 M€", "60 M€"], ["Heures travaillées par an", "500 k", "400 k"]])],
+    [{ q: "CA par heure travaillée du client (€) ?", o: ["Productivité = CA par heure, puis heures nécessaires au niveau du concurrent", "Comparer les heures seulement", "Comparer les CA", "CA ÷ nombre de salariés"], ok: 0,
+       a: 100, u: "€", tol: 1, e: "50000000/500000", m: ["50 M€ ÷ 500 k h = 100 €/h", "Concurrent : 60 M€ ÷ 400 k h = 150 €/h"] },
+     { q: "Heures nécessaires au client à la productivité du concurrent (milliers) ?", a: 333, u: "k h", tol: 3, e: "50000/150", m: ["50 M€ ÷ 150 €/h ≈ 333 k h"] },
+     { q: "Économie annuelle possible (M€) ?", a: 4.17, u: "M€", tol: 0.08, e: "(500-50000/150)*25/1000", m: ["500 − 333 = 167 k h", "× 25 € ≈ 4,2 M€"] }],
+    "Le potentiel théorique est de 4,2 M€ par magasin, soit un tiers des heures. Avant de recommander, vérifier ce qui explique l'écart : services en magasin, horaires d'ouverture, caisses automatiques chez le concurrent.");
+
+  K("X058", 12, "Hôpitaux", "Le coût d'un séjour",
+    "Un groupe hospitalier compare trois de ses établissements.",
+    "« L'hôpital C coûte trop cher. Combien gagnerait-on s'il s'alignait sur B ? »",
+    [T("Établissements", "", ["Hôpital", "Coûts totaux (M€)", "Séjours (k)"], [["A", "120", "30"], ["B", "90", "25"], ["C", "150", "30"]])],
+    [{ q: "Coût par séjour de C (€) ?", o: ["Coût par séjour, puis écart × séjours de C", "Comparer les coûts totaux", "Coûts ÷ nombre de lits", "Moyenne des coûts des trois"], ok: 0,
+       a: 5000, u: "€", tol: 20, e: "150000/30", m: ["150 M€ ÷ 30 k = 5 000 €", "A : 4 000 € ; B : 3 600 €"] },
+     { q: "Économie si C atteint le coût par séjour de B (M€) ?", a: 42, u: "M€", tol: 0.5, e: "(5000-3600)*30/1000", m: ["5 000 − 3 600 = 1 400 € par séjour", "× 30 k séjours = 42 M€"] },
+     { q: "Avant de recommander, que faut-il vérifier en premier ?", o: ["La lourdeur des patients (case mix) de chaque hôpital", "Le nombre de places de parking", "Le CA de C", "L'âge des bâtiments seulement"], ok: 0,
+       m: ["Un hôpital qui traite des cas plus graves (réanimation, cancérologie) a des séjours plus chers.", "Il faut comparer à case mix égal (coût par séjour pondéré par la gravité)."] }],
+    "Potentiel brut de 42 M€, à corriger par le case mix : si C est un centre de référence avec des patients plus lourds, une partie de l'écart est justifiée.");
+
+  K("X059", 12, "Industrie", "Le potentiel d'économies sur les achats",
+    "Un industriel fait 1,2 Md€ de CA. Un benchmark donne le potentiel d'économie par catégorie d'achats.",
+    "« Combien peut-on gagner sur les achats, et où ? »",
+    [T("Achats", "", ["Catégorie", "Dépense (M€)", "Potentiel d'économie"], [["Matières premières", "400", "3 %"], ["Transport", "100", "8 %"], ["Énergie", "80", "5 %"], ["Services", "120", "10 %"]])],
+    [{ q: "Économie totale possible (M€) ?", o: ["Dépense × potentiel par catégorie, puis additionner", "Dépense totale × potentiel moyen", "Potentiel le plus haut × dépense totale", "Additionner les potentiels"], ok: 0,
+       a: 36, u: "M€", tol: 0.5, e: "400*0.03+100*0.08+80*0.05+120*0.10", m: ["12 + 8 + 4 + 12 = 36 M€"], p: "Moyenne simple des potentiels (6,5 %) × 700 = 45,5 M€ : on surpondère les petites catégories." },
+     { q: "Part de l'économie venant des achats hors matières (%) ?", a: 66.7, u: "%", tol: 0.5, e: "24/36*100", m: ["8 + 4 + 12 = 24 M€", "24 ÷ 36 = 2/3"] },
+     { q: "Gain en points de marge (sur 1,2 Md€ de CA) ?", a: 3, u: "points", tol: 0.05, e: "36/1200*100", m: ["36 ÷ 1 200 = 3 %"] }],
+    "36 M€ possibles, soit 3 points de marge. Les deux tiers viennent des achats hors matières, qui ne pèsent que 43 % de la dépense : c'est là qu'il faut commencer.");
+
+  K("X060", 12, "Télécoms", "Quelle unité pour comparer les coûts réseau ?",
+    "Un opérateur compare ses coûts de réseau à ceux d'un concurrent.",
+    "« Notre réseau coûte-t-il trop cher ? »",
+    [T("Réseau", "", ["", "Client", "Concurrent"], [["Coûts d'exploitation réseau (M€)", "1 200", "900"], ["Abonnés (M)", "15", "12"], ["Sites (antennes)", "20 000", "18 000"]])],
+    [{ q: "Quelle unité de comparaison est la plus juste pour les coûts de réseau ?", o: ["Le coût par site : c'est le nombre de sites qui fait les coûts", "Le coût par abonné", "Le coût total", "Le coût par employé"], ok: 0,
+       m: ["Les coûts de réseau (loyers, énergie, maintenance) dépendent du nombre de sites, pas du nombre d'abonnés.", "Par abonné : 80 € contre 75 €, écart faible et trompeur."] },
+     { q: "Coût par site du client (k€) ?", a: 60, u: "k€", tol: 0.5, e: "1200000/20000", m: ["1 200 M€ ÷ 20 000 = 60 k€", "Concurrent : 900 ÷ 18 000 = 50 k€"] },
+     { q: "Économie si le client atteint 50 k€ par site (M€) ?", a: 200, u: "M€", tol: 2, e: "(60-50)*20000/1000", m: ["10 k€ × 20 000 sites = 200 M€"] }],
+    "Par abonné l'écart semble faible (7 %) ; par site il est de 20 %, soit 200 M€. Pistes : partage de sites avec un autre opérateur, renégociation des loyers, efficacité énergétique.");
+
+  // ================= 13. Pricing et élasticité =================
+  K("X061", 13, "Boulangerie de quartier", "Quel prix pour la nouvelle tarte ?",
+    "Une boulangerie a testé trois prix pour une tarte, une semaine chacun. Chaque tarte coûte 4 € à produire.",
+    "« Quel prix retenir ? »",
+    [L("Ventes par semaine selon le prix", "tartes", ["8 €", "10 €", "12 €"], [{ n: "Tartes vendues", v: [1000, 800, 550] }])],
+    [{ q: "Marge par semaine à 10 € (€) ?", o: ["Marge totale = (prix − coût) × volume pour chaque prix", "Le CA le plus haut", "Le volume le plus haut", "Le prix le plus haut"], ok: 0,
+       a: 4800, u: "€", tol: 10, e: "(10-4)*800", m: ["(10 − 4) × 800 = 4 800 €"] },
+     { q: "Marge par semaine à 12 € (€) ?", a: 4400, u: "€", tol: 10, e: "(12-4)*550", m: ["8 × 550 = 4 400 €", "À 8 € : 4 × 1 000 = 4 000 €"] }],
+    "10 € maximise la marge (4 800 €), même si 8 € maximise le volume et 12 € le prix unitaire. Il faut maximiser la marge, pas le CA ni le volume.");
+
+  K("X062", 13, "Biens de consommation", "Jusqu'où peut-on perdre du volume ?",
+    "Un produit se vend 50 € et coûte 30 €. Le client veut monter son prix de 10 %.",
+    "« Combien de volume peut-on perdre sans perdre de marge ? »",
+    [T("Produit", "€", ["Indicateur", "Valeur"], [["Prix actuel", "50"], ["Coût variable", "30"], ["Hausse de prix envisagée", "+10 %"]])],
+    [{ q: "Nouvelle marge unitaire (€) ?", o: ["Comparer l'ancienne et la nouvelle marge unitaire", "Comparer les prix", "Appliquer +10 % à la marge", "Comparer les coûts"], ok: 0,
+       a: 25, u: "€", tol: 0.1, e: "55-30", m: ["Nouveau prix : 55 €", "55 − 30 = 25 € (contre 20)"] },
+     { q: "Baisse de volume maximum acceptable (%) ?", a: 20, u: "%", tol: 0.3, e: "(1-20/25)*100", m: ["Il faut V × 25 ≥ V₀ × 20", "V ≥ 0,8 × V₀ : on peut perdre jusqu'à 20 %"], p: "Répondre 10 % : la marge unitaire monte de 25 %, pas de 10 %." },
+     { q: "Élasticité prix maximum tolérée (en valeur absolue) ?", a: 2, u: "", tol: 0.05, e: "20/10", m: ["−20 % de volume ÷ +10 % de prix = −2"] }],
+    "La hausse est rentable tant que la demande ne baisse pas de plus de 20 % (élasticité inférieure à 2 en valeur absolue). Pour un produit peu substituable, c'est probable.");
+
+  K("X063", 13, "Équipement électrique", "Une hausse de prix, deux clientèles",
+    "Un fabricant vend aux professionnels et aux particuliers. Il veut monter tous ses prix de 5 %.",
+    "« Quel effet sur le CA ? »",
+    [T("Segments", "", ["Segment", "CA (M€)", "Élasticité prix"], [["Professionnels", "60", "−0,5"], ["Particuliers", "40", "−2,0"]], "Élasticité −2 : +1 % de prix fait −2 % de volume.")],
+    [{ q: "Variation du volume chez les particuliers (%) ?", o: ["Calculer l'effet segment par segment", "Utiliser une élasticité moyenne", "Appliquer +5 % au CA total", "Regarder les pros seulement"], ok: 0,
+       a: -10, u: "%", tol: 0.2, e: "-2*5", m: ["−2 × 5 % = −10 %"] },
+     { q: "Variation du CA des particuliers (%) ?", a: -5.5, u: "%", tol: 0.2, e: "(1.05*0.9-1)*100", m: ["1,05 × 0,9 = 0,945", "−5,5 %"] },
+     { q: "Variation du CA total (M€) ?", a: -0.78, u: "M€", tol: 0.1, e: "60*(1.05*0.975-1)+40*(1.05*0.9-1)", m: ["Pros : volume −2,5 % ; 1,05 × 0,975 ≈ 1,024 ; +1,4 M€", "Particuliers : −5,5 % × 40 = −2,2 M€", "Total ≈ −0,8 M€"] }],
+    "Une hausse uniforme fait perdre du CA. Il faut une hausse ciblée : +5 % chez les pros (+1,4 M€), prix stables chez les particuliers.");
+
+  K("X064", 13, "Logiciels", "Vendre en lot ou séparément ?",
+    "Un éditeur vend deux logiciels, A et B, à deux types de clients de même taille (1 000 clients chacun).",
+    "« Faut-il vendre A et B en lot ? »",
+    [T("Prix maximum que chaque client accepte de payer", "€ par an", ["", "Logiciel A", "Logiciel B"], [["Client type 1", "60", "20"], ["Client type 2", "40", "50"]])],
+    [{ q: "Revenu maximum par paire de clients en vendant séparément (€) ?", o: ["Trouver le meilleur prix séparé de chaque produit, puis le meilleur prix du lot", "Additionner tous les prix maximum", "Prendre les prix les plus hauts", "Moyenne des prix"], ok: 0,
+       a: 130, u: "€", tol: 0.5, e: "Math.max(2*40,60)+Math.max(2*20,50)", m: ["A : à 40 €, les deux achètent = 80 € ; à 60 €, un seul = 60 €. On garde 40 €.", "B : à 20 €, 40 € ; à 50 €, 50 €. On garde 50 €.", "Total : 80 + 50 = 130 €"] },
+     { q: "Revenu maximum avec un lot A + B (€) ?", a: 160, u: "€", tol: 0.5, e: "Math.max(2*80,90)", m: ["Client 1 accepte 80 € pour le lot ; client 2, 90 €", "À 80 €, les deux achètent : 160 €"] },
+     { q: "Gain du lot (%) ?", a: 23.1, u: "%", tol: 0.5, e: "(160-130)/130*100", m: ["30 ÷ 130 ≈ 23 %"] }],
+    "Le lot rapporte 23 % de plus, parce que les préférences des clients sont inversées : le lot capte mieux ce qu'ils sont prêts à payer. Pour 1 000 paires, +30 k€ par an.");
+
+  K("X065", 13, "Distribution", "La promotion a-t-elle payé ?",
+    "Un distributeur a fait −20 % sur un produit dont la marge brute est de 40 %. Les ventes ont augmenté de 60 %.",
+    "« La promotion a fait +60 % de volume. C'est un succès ? »",
+    [T("Produit en promotion", "", ["Indicateur", "Valeur"], [["Prix normal", "100 €"], ["Marge brute", "40 %"], ["Remise", "−20 %"], ["Hausse des volumes pendant la promotion", "+60 %"]])],
+    [{ q: "Marge unitaire pendant la promotion (€) ?", o: ["Comparer la marge totale avant et pendant la promotion", "Regarder la hausse des volumes", "Regarder le CA", "Comparer les prix"], ok: 0,
+       a: 20, u: "€", tol: 0.1, e: "80-60", m: ["Coût : 60 €", "Prix promo : 80 €, marge 20 € (au lieu de 40)"] },
+     { q: "Hausse de volume nécessaire pour garder la même marge (%) ?", a: 100, u: "%", tol: 0.5, e: "(40/20-1)*100", m: ["La marge unitaire est divisée par 2", "Il faut doubler les volumes : +100 %"] },
+     { q: "Variation de la marge brute du produit (%) ?", a: -20, u: "%", tol: 0.5, e: "(1.6*20/40-1)*100", m: ["1,6 × 20 = 32 € pour 40 € avant", "−20 %"] }],
+    "Non : malgré +60 % de volume, la marge du produit baisse de 20 %. La promotion n'est utile que si elle amène des clients qui achètent autre chose (panier) ou si elle écoule un stock.");
+
+  // ================= 14. Rétention et churn =================
+  K("X066", 14, "Application d'abonnement", "Où perd-on les clients ?",
+    "Une application suit ses cohortes d'abonnés mois par mois.",
+    "« Où faut-il agir en priorité pour garder les clients ? »",
+    [L("Abonnés encore actifs (% de la cohorte de départ)", "%", ["M1", "M2", "M3", "M6", "M12"], [{ n: "Actifs", v: [100, 70, 55, 40, 30] }])],
+    [{ q: "Quelle part des clients part entre le mois 1 et le mois 2 (%) ?", o: ["Calculer le taux de départ de chaque période sur les clients restants", "Lire seulement le chiffre à 12 mois", "Moyenne des points de la courbe", "Différence entre M1 et M12"], ok: 0,
+       a: 30, u: "%", tol: 0.3, e: "(100-70)/100*100", m: ["100 → 70 : −30 %"] },
+     { q: "Part des clients restants qui partent entre M2 et M3 (%) ?", a: 21.4, u: "%", tol: 0.5, e: "(70-55)/70*100", m: ["15 ÷ 70 ≈ 21 %"], p: "Répondre 15 % : il faut rapporter aux 70 encore là, pas aux 100 du départ." },
+     { q: "Où agir en priorité ?", o: ["Le premier mois (accueil, première utilisation)", "Entre le 6ᵉ et le 12ᵉ mois", "Sur les clients de plus d'un an", "Partout de la même façon"], ok: 0,
+       m: ["30 % partent dès le premier mois, puis le taux de départ baisse.", "Entre M6 et M12, il ne part que 25 % des restants en 6 mois."] }],
+    "La moitié des pertes de l'année se fait dans les deux premiers mois. Priorité : l'accueil et la première expérience (activation), pas les offres de fidélité tardives.");
+
+  K("X067", 14, "Télécoms", "La base d'abonnés va-t-elle continuer à croître ?",
+    "Un fournisseur d'accès internet recrute 4 000 abonnés par mois et en perd 3 % par mois.",
+    "« Jusqu'où peut monter notre base d'abonnés ? »",
+    [T("Données mensuelles", "", ["Indicateur", "Valeur"], [["Base actuelle", "100 000"], ["Nouveaux abonnés par mois", "4 000"], ["Taux de départ mensuel", "3 %"]])],
+    [{ q: "Base d'équilibre (milliers d'abonnés) ?", o: ["À l'équilibre, départs = arrivées : base = arrivées ÷ taux de départ", "Base × (1 + 4 %)", "Arrivées × 12", "Base + arrivées"], ok: 0,
+       a: 133.3, u: "k", tol: 1, e: "4000/0.03/1000", m: ["Départs = 3 % × base = 4 000", "Base = 4 000 ÷ 3 % ≈ 133 k"] },
+     { q: "Base dans un mois (milliers) ?", a: 101, u: "k", tol: 0.1, e: "(100000*0.97+4000)/1000", m: ["100 − 3 + 4 = 101 k"] },
+     { q: "Base d'équilibre si le taux de départ tombe à 2 % (milliers) ?", a: 200, u: "k", tol: 1, e: "4000/0.02/1000", m: ["4 000 ÷ 2 % = 200 k"] }],
+    "La base plafonnera à 133 k. Baisser le churn d'un point (3 → 2 %) la porte à 200 k : la rétention vaut plus que 50 % d'acquisition en plus.");
+
+  K("X068", 14, "Assurance", "Le coût des résiliations",
+    "Un assureur auto perd chaque année une part de ses contrats.",
+    "« Combien nous coûtent les résiliations ? »",
+    [T("Portefeuille", "", ["Indicateur", "Valeur"], [["Contrats", "500 000"], ["Taux de résiliation annuel", "12 %"], ["Prime moyenne", "400 € / an"], ["Coût d'acquisition d'un contrat", "200 €"]])],
+    [{ q: "Contrats perdus par an (milliers) ?", o: ["Contrats perdus, puis coût pour les remplacer", "Contrats × prime", "Prime × 12 %", "Contrats ÷ 12"], ok: 0,
+       a: 60, u: "k", tol: 0.5, e: "500*0.12", m: ["12 % × 500 k = 60 k"] },
+     { q: "Coût annuel pour remplacer ces contrats (M€) ?", a: 12, u: "M€", tol: 0.1, e: "60000*200/1e6", m: ["60 k × 200 € = 12 M€"] },
+     { q: "Durée de vie moyenne d'un contrat (ans) ?", a: 8.3, u: "ans", tol: 0.1, e: "1/0.12", m: ["1 ÷ 12 % ≈ 8,3 ans"] }],
+    "Les résiliations coûtent 12 M€ par an rien qu'en acquisition. Baisser la résiliation de 2 points économise 2 M€ par an et allonge la vie d'un contrat à 10 ans.");
+
+  K("X069", 14, "Logiciel par abonnement", "Rétention nette des revenus",
+    "Un éditeur de logiciel B2B analyse l'évolution de ses revenus récurrents sur un an.",
+    "« Nos clients existants nous font-ils grandir ? »",
+    [T("Revenus récurrents annuels (ARR)", "M€", ["Élément", "Montant"], [["ARR début d'année", "10,0"], ["Hausses chez les clients existants", "+1,5"], ["Clients perdus", "−1,0"], ["Baisses chez les clients existants", "−0,5"], ["Nouveaux clients", "+3,0"]])],
+    [{ q: "Rétention nette des revenus (%) ?", o: ["Revenu des clients existants en fin d'année ÷ revenu de début, sans les nouveaux", "Croissance totale de l'ARR", "1 − clients perdus", "Nouveaux ÷ début"], ok: 0,
+       a: 100, u: "%", tol: 0.3, e: "(10+1.5-1-0.5)/10*100", m: ["10 + 1,5 − 1 − 0,5 = 10", "10 ÷ 10 = 100 %"], p: "Inclure les nouveaux clients : la rétention ne mesure que la base existante." },
+     { q: "ARR de fin d'année (M€) ?", a: 13, u: "M€", tol: 0.05, e: "10+1.5-1-0.5+3", m: ["10 + 3 = 13 M€"] },
+     { q: "Croissance de l'ARR (%) ?", a: 30, u: "%", tol: 0.3, e: "3/10*100", m: ["+3 ÷ 10 = 30 %"] }],
+    "La base existante ne grandit pas (100 %) : toute la croissance de 30 % vient des nouveaux clients. Les bons logiciels B2B sont au-dessus de 110 % : il faut travailler les ventes additionnelles et les départs.");
+
+  K("X070", 14, "Télécoms", "Qui part ?",
+    "Un opérateur segmente sa base par ancienneté.",
+    "« Où se concentre le churn ? »",
+    [T("Base par ancienneté", "", ["Ancienneté", "Part de la base", "Churn annuel"], [["Moins d'un an", "30 %", "25 %"], ["1 à 3 ans", "40 %", "12 %"], ["Plus de 3 ans", "30 %", "5 %"]])],
+    [{ q: "Churn moyen de la base (%) ?", o: ["Moyenne pondérée par la part de chaque segment", "Moyenne simple des trois churns", "Churn du plus gros segment", "Churn le plus élevé"], ok: 0,
+       a: 13.8, u: "%", tol: 0.2, e: "0.3*25+0.4*12+0.3*5", m: ["7,5 + 4,8 + 1,5 = 13,8 %"], p: "Moyenne simple : (25 + 12 + 5) ÷ 3 = 14 % ; ici proche, mais faux dès que les poids diffèrent." },
+     { q: "Part des départs venant des clients de moins d'un an (%) ?", a: 54.3, u: "%", tol: 0.5, e: "7.5/13.8*100", m: ["7,5 ÷ 13,8 ≈ 54 %"] }],
+    "Plus de la moitié des départs vient des clients récents, qui ne sont que 30 % de la base. La première année est décisive : qualité de l'installation, premier contact avec le service client, fin des promotions d'entrée.");
+
+  // ================= 15. Scénarios et espérance =================
+  K("X071", 15, "Biens de consommation", "Lancer ou pas ?",
+    "Une entreprise hésite à lancer un produit. Son équipe a estimé trois scénarios.",
+    "« Faut-il lancer ? »",
+    [T("Scénarios", "", ["Scénario", "Probabilité", "Résultat (M€)"], [["Succès", "30 %", "+50"], ["Moyen", "50 %", "+10"], ["Échec", "20 %", "−40"]])],
+    [{ q: "Espérance de résultat (M€) ?", o: ["Somme des résultats pondérés par leur probabilité", "Moyenne simple des trois résultats", "Le scénario le plus probable", "Le meilleur scénario"], ok: 0,
+       a: 12, u: "M€", tol: 0.2, e: "0.3*50+0.5*10+0.2*-40", m: ["15 + 5 − 8 = 12 M€"] },
+     { q: "Espérance si l'échec passe à 40 % et le scénario moyen à 30 % (M€) ?", a: 2, u: "M€", tol: 0.2, e: "0.3*50+0.3*10+0.4*-40", m: ["15 + 3 − 16 = 2 M€"] }],
+    "L'espérance est positive (12 M€) mais fragile : 20 points de plus en échec la ramènent à 2 M€. Avant de lancer, réduire le risque d'échec (test de marché, lancement progressif).");
+
+  K("X072", 15, "Pharmacie", "Que vaut un médicament en essai ?",
+    "Un laboratoire a un médicament en phase II. La phase III coûtera 200 M€, payés seulement si la phase II réussit.",
+    "« Combien vaut ce projet aujourd'hui ? »",
+    [T("Probabilités de succès", "", ["Étape", "Probabilité de succès"], [["Phase II", "40 %"], ["Phase III", "60 %"], ["Autorisation", "90 %"]], "Valeur du médicament s'il est commercialisé : 1 Md€ (actualisée).")],
+    [{ q: "Probabilité d'arriver sur le marché (%) ?", o: ["Multiplier les probabilités des étapes", "Additionner les probabilités", "Prendre la plus faible", "Moyenne des probabilités"], ok: 0,
+       a: 21.6, u: "%", tol: 0.2, e: "0.4*0.6*0.9*100", m: ["0,4 × 0,6 = 0,24", "× 0,9 = 0,216"] },
+     { q: "Valeur espérée des revenus (M€) ?", a: 216, u: "M€", tol: 2, e: "0.216*1000", m: ["21,6 % × 1 000 = 216 M€"] },
+     { q: "Valeur espérée nette du coût de la phase III (M€) ?", a: 136, u: "M€", tol: 2, e: "216-0.4*200", m: ["La phase III n'est payée que dans 40 % des cas : 0,4 × 200 = 80", "216 − 80 = 136 M€"], p: "Retirer 200 M€ en entier : on ne paie la phase III que si la phase II réussit." }],
+    "Le projet vaut environ 136 M€. Le fait de pouvoir arrêter après la phase II (option) vaut 120 M€ par rapport à un engagement ferme.");
+
+  K("X073", 15, "Événementiel", "Un stand de glaces dépendant de la météo",
+    "Un glacier loue un stand pour un festival d'été. La location coûte 15 k€.",
+    "« Le stand vaut-il le coup ? Et faut-il prendre l'assurance météo ? »",
+    [T("Scénarios météo", "", ["Météo", "Probabilité", "CA du stand (k€)"], [["Chaud", "50 %", "30"], ["Normal", "30 %", "15"], ["Pluvieux", "20 %", "5"]], "Assurance météo : on paie 2 k€, on reçoit 10 k€ s'il pleut. On néglige le coût des glaces.")],
+    [{ q: "CA espéré (k€) ?", o: ["Espérance du CA, puis du résultat après location", "CA du scénario chaud", "Moyenne simple des CA", "CA normal"], ok: 0,
+       a: 20.5, u: "k€", tol: 0.2, e: "0.5*30+0.3*15+0.2*5", m: ["15 + 4,5 + 1 = 20,5 k€"] },
+     { q: "Résultat espéré sans assurance (k€) ?", a: 5.5, u: "k€", tol: 0.1, e: "20.5-15", m: ["20,5 − 15 = 5,5 k€"] },
+     { q: "Résultat espéré avec assurance (k€) ?", a: 5.5, u: "k€", tol: 0.1, e: "20.5-15-2+0.2*10", m: ["−2 + 20 % × 10 = 0 : l'assurance a une espérance nulle", "5,5 k€"] }],
+    "Le stand rapporte 5,5 k€ en espérance. L'assurance ne change pas l'espérance, mais réduit la perte en cas de pluie : −2 k€ au lieu de −10 k€ (5 − 15 − 2 + 10). Si le glacier ne peut pas encaisser une perte de 10 k€, il faut la prendre.");
+
+  K("X074", 15, "Industrie", "Transiger ou aller au procès ?",
+    "Une entreprise est poursuivie. La partie adverse propose une transaction à 30 M€.",
+    "« Faut-il accepter la transaction ? »",
+    [T("Procès", "", ["Issue", "Probabilité", "Coût (M€)"], [["Gagner", "40 %", "0"], ["Perdre", "60 %", "50"]], "Frais d'avocats du procès : 5 M€ dans tous les cas.")],
+    [{ q: "Coût espéré du procès (M€) ?", o: ["Coût espéré du procès, frais compris, à comparer à la transaction", "Comparer 50 et 30", "Comparer 0 et 30", "Moyenne de 0 et 50"], ok: 0,
+       a: 35, u: "M€", tol: 0.2, e: "0.6*50+5", m: ["60 % × 50 = 30", "+ 5 de frais = 35 M€"], p: "Oublier les frais d'avocats, qu'on paie même en gagnant." },
+     { q: "Probabilité de perdre à partir de laquelle la transaction devient intéressante (%) ?", a: 50, u: "%", tol: 0.5, e: "(30-5)/50*100", m: ["p × 50 + 5 = 30", "p = 25 ÷ 50 = 50 %"] }],
+    "Il faut accepter : la transaction coûte 30 M€ contre 35 M€ espérés pour le procès. Le procès ne vaudrait le coup que si les avocats estimaient le risque de perdre sous 50 %.");
+
+  K("X075", 15, "Pétrole", "Un champ pétrolier et le prix du baril",
+    "Une compagnie étudie un champ qui produira 10 M de barils. Le coût d'extraction est de 55 $ par baril.",
+    "« Quelle marge espérer, et que se passe-t-il dans le pire cas ? »",
+    [T("Scénarios de prix", "", ["Prix du baril", "Probabilité"], [["60 $", "30 %"], ["80 $", "50 %"], ["100 $", "20 %"]])],
+    [{ q: "Prix espéré du baril ($) ?", o: ["Prix espéré, puis marge = (prix − coût) × barils, et le pire cas", "Prix le plus probable seul", "Moyenne simple des prix", "Prix le plus bas seul"], ok: 0,
+       a: 78, u: "$", tol: 0.3, e: "0.3*60+0.5*80+0.2*100", m: ["18 + 40 + 20 = 78 $"] },
+     { q: "Marge espérée (M$) ?", a: 230, u: "M$", tol: 2, e: "(78-55)*10", m: ["(78 − 55) × 10 M = 230 M$"] },
+     { q: "Marge dans le pire scénario (M$) ?", a: 50, u: "M$", tol: 1, e: "(60-55)*10", m: ["(60 − 55) × 10 = 50 M$"] }],
+    "Marge espérée de 230 M$, et même à 60 $ le champ reste rentable (50 M$). Le projet est robuste au prix ; le vrai risque est le coût d'extraction (+5 $ suffit à annuler la marge à 60 $).");
+})(EXDATA);
+if (typeof module !== "undefined") module.exports = EXDATA;
+
+/* MathDrill — mini-cases sur exhibits (4/4) : familles 16 à 20. Exhibits originaux. */
+var EXDATA = EXDATA || { cases: [], fam: {} };
+(function (X) {
+  "use strict";
+  function T(t, u, h, r, n) { return { k: "t", t: t, u: u, h: h, r: r, n: n }; }
+  function B(t, u, x, s, n, o) { return { k: "b", t: t, u: u, x: x, s: s, n: n, stack: !!(o && o.stack), dec: o && o.dec, hz: !!(o && o.hz) }; }
+  function L(t, u, x, s, n) { return { k: "l", t: t, u: u, x: x, s: s, n: n }; }
+  // Waterfall : p = [[libellé, valeur, "t" si total]]
+  function W(t, u, p, n) { return { k: "w", t: t, u: u, p: p, n: n }; }
+  function K(id, f, sec, t, c, ask, x, st, so) { X.cases.push({ id: id, f: f, sec: sec, t: t, c: c, ask: ask, x: x, st: st, so: so }); }
+  Object.assign(X.fam, { 16: "Lire un waterfall (pont)", 17: "Trésorerie et BFR", 18: "Effet mix et moyennes trompeuses", 19: "Productivité et benchmarks", 20: "Supply chain et logistique" });
+
+  // ================= 16. Waterfall =================
+  K("X076", 16, "Agroalimentaire", "Pourquoi l'EBITDA a baissé",
+    "Le directeur financier d'un groupe agroalimentaire présente le pont d'EBITDA entre deux années.",
+    "« Explique-moi ce qui s'est passé. »",
+    [W("Pont d'EBITDA", "M€", [["EBITDA N−1", 100, "t"], ["Volume", 15], ["Prix", 10], ["Matières premières", -30], ["Salaires", -8], ["Autres", 3], ["EBITDA N", 90, "t"]])],
+    [{ q: "Vérifie le pont : EBITDA N (M€) ?", o: ["Additionner les barres en partant de N−1, puis isoler le facteur principal", "Lire seulement la plus grande barre", "Comparer N et N−1 seulement", "Additionner les seules barres négatives"], ok: 0,
+       a: 90, u: "M€", tol: 0.5, e: "100+15+10-30-8+3", m: ["100 + 15 + 10 = 125", "125 − 30 − 8 + 3 = 90"] },
+     { q: "Variation de l'EBITDA (%) ?", a: -10, u: "%", tol: 0.2, e: "(90-100)/100*100", m: ["−10 ÷ 100 = −10 %"] },
+     { q: "Effet net « prix − matières premières » (M€) ?", a: -20, u: "M€", tol: 0.5, e: "10-30", m: ["+10 − 30 = −20 M€"], p: "Regarder les volumes : ils sont positifs, ce n'est pas le problème." }],
+    "La baisse vient de l'inflation des matières premières (−30), que les hausses de prix n'ont compensée qu'au tiers (+10). Priorité : répercuter davantage dans les prix, ou couvrir les achats.");
+
+  K("X077", 16, "Transport aérien", "Le pont du chiffre d'affaires",
+    "Une compagnie aérienne décompose l'évolution de son CA.",
+    "« Le CA a progressé. Est-ce grâce au prix ou au volume ? »",
+    [W("Pont du CA", "M€", [["CA N−1", 5000, "t"], ["Passagers", 400], ["Recette par passager", 50], ["Change", -100], ["Fret", 100], ["CA N", 5450, "t"]])],
+    [{ q: "Croissance du CA (%) ?", o: ["Croissance totale, puis part de chaque facteur", "Regarder la plus grande barre seulement", "Retirer le change seulement", "Comparer passagers et fret"], ok: 0,
+       a: 9, u: "%", tol: 0.2, e: "450/5000*100", m: ["5 450 − 5 000 = 450", "450 ÷ 5 000 = 9 %"] },
+     { q: "Croissance à change constant (%) ?", a: 11, u: "%", tol: 0.2, e: "550/5000*100", m: ["Sans le change : 450 + 100 = 550", "550 ÷ 5 000 = 11 %"] },
+     { q: "Part des effets passagers et prix due aux passagers (%) ?", a: 88.9, u: "%", tol: 0.5, e: "400/450*100", m: ["400 ÷ (400 + 50) = 400 ÷ 450 ≈ 89 %"] }],
+    "La croissance (11 % à change constant) vient presque entièrement du volume de passagers ; la recette par passager bouge peu. À creuser : est-ce rentable (coût des passagers en plus) ?");
+
+  K("X078", 16, "Électroménager", "Le pont du coût unitaire",
+    "Un fabricant de lave-linge suit le coût de revient d'une machine.",
+    "« Le coût d'une machine a augmenté de 4 %. Le programme d'achats a-t-il fonctionné ? »",
+    [W("Coût de revient d'une machine", "€", [["Coût N−1", 100, "t"], ["Acier", 12], ["Électronique", 5], ["Programme d'achats", -8], ["Productivité usine", -5], ["Coût N", 104, "t"]])],
+    [{ q: "Coût N (€) ?", o: ["Séparer inflation subie et gains obtenus", "Comparer le coût N à 100 seulement", "Lire la barre achats seulement", "Moyenne des barres"], ok: 0,
+       a: 104, u: "€", tol: 0.2, e: "100+12+5-8-5", m: ["100 + 17 − 13 = 104"] },
+     { q: "Inflation subie (€) ?", a: 17, u: "€", tol: 0.2, e: "12+5", m: ["Acier 12 + électronique 5 = 17 €"] },
+     { q: "Gains obtenus par les actions (€) ?", a: 13, u: "€", tol: 0.2, e: "8+5", m: ["Achats 8 + productivité 5 = 13 €", "Sans actions : 117 € (+17 %)"] }],
+    "Le programme a fonctionné : il a absorbé 13 € sur 17 € d'inflation (plus de 3/4). Le coût n'a pris que 4 % au lieu de 17 %. Il reste 4 € à répercuter dans le prix.");
+
+  K("X079", 16, "Distribution", "Le pont de trésorerie",
+    "Une enseigne présente l'évolution de sa trésorerie sur l'année.",
+    "« L'entreprise génère-t-elle du cash ? »",
+    [W("Pont de trésorerie", "M€", [["Trésorerie début", 20, "t"], ["EBITDA", 120], ["Investissements", -80], ["Variation du BFR", -15], ["Impôts", -20], ["Dividendes", -30], ["Trésorerie fin", -5, "t"]], "CA : 120 M€ d'EBITDA pour 1,2 Md€ de CA.")],
+    [{ q: "Flux de trésorerie disponible avant dividendes (M€) ?", o: ["EBITDA − investissements − BFR − impôts : le cash avant dividendes", "Trésorerie fin − début", "EBITDA seulement", "Dividendes + impôts"], ok: 0,
+       a: 5, u: "M€", tol: 0.2, e: "120-80-15-20", m: ["120 − 80 − 15 − 20 = 5 M€"] },
+     { q: "Ce flux rapporté à l'EBITDA (%) ?", a: 4.2, u: "%", tol: 0.2, e: "5/120*100", m: ["5 ÷ 120 ≈ 4 %"] },
+     { q: "Combien de dividendes ne sont pas couverts par le cash généré (M€) ?", a: 25, u: "M€", tol: 0.2, e: "30-5", m: ["30 − 5 = 25 M€", "La trésorerie passe de +20 à −5"] }],
+    "Presque pas de cash (4 % de l'EBITDA), et des dividendes payés en puisant dans la trésorerie, qui devient négative. Leviers : réduire les investissements ou le BFR, ou baisser le dividende.");
+
+  K("X080", 16, "Cosmétique", "Le pont de marge brute",
+    "Un groupe de cosmétiques réalise 1 Md€ de CA, stable d'une année sur l'autre.",
+    "« La marge brute a baissé de 3 points. Combien en euros, et pourquoi ? »",
+    [W("Pont de taux de marge brute", "points de %", [["Marge N−1", 62, "t"], ["Mix produits", -2], ["Promotions", -2.5], ["Coûts de production", 1.5], ["Marge N", 59, "t"]])],
+    [{ q: "Perte de marge brute en euros (M€) ?", o: ["Points perdus × CA", "Points perdus × marge", "Points perdus seulement", "3 % de la marge N−1"], ok: 0,
+       a: 30, u: "M€", tol: 0.5, e: "0.03*1000", m: ["3 points × 1 Md€ = 30 M€"], p: "Calculer 3 % de 620 M€ : une baisse de 3 points ≠ une baisse de 3 %." },
+     { q: "Part de la baisse brute (hors gains de production) due aux promotions (%) ?", a: 55.6, u: "%", tol: 0.5, e: "2.5/4.5*100", m: ["Baisses : 2 + 2,5 = 4,5 points", "2,5 ÷ 4,5 ≈ 56 %"] }],
+    "30 M€ de marge perdus, surtout à cause des promotions (plus de la moitié des baisses) et d'un mix moins favorable. Les gains de production ne compensent qu'un tiers.");
+
+  // ================= 17. Trésorerie et BFR =================
+  K("X081", 17, "Distribution B2B", "Calculer le cycle de cash",
+    "Un distributeur de matériel électrique a 365 M€ de CA et 292 M€ d'achats (coût des ventes).",
+    "« Combien de jours de trésorerie sont immobilisés dans l'activité ? »",
+    [T("Bilan de fin d'année", "M€", ["Poste", "Montant"], [["Créances clients", "60"], ["Stocks", "40"], ["Dettes fournisseurs", "24"]], "CA 365 M€ (1 M€ par jour) ; achats 292 M€ (0,8 M€ par jour).")],
+    [{ q: "Délai de paiement des clients, DSO (jours) ?", o: ["Calculer chaque délai en jours, puis clients + stocks − fournisseurs", "Additionner les trois montants", "Créances ÷ stocks", "Diviser tout par le CA"], ok: 0,
+       a: 60, u: "jours", tol: 0.5, e: "60/365*365", m: ["60 ÷ 1 M€ par jour = 60 jours"] },
+     { q: "Jours de stock (sur les achats) ?", a: 50, u: "jours", tol: 0.5, e: "40/(292/365)", m: ["40 ÷ 0,8 = 50 jours"] },
+     { q: "Cycle de conversion du cash (jours) ?", a: 80, u: "jours", tol: 0.5, e: "60+50-24/(292/365)", m: ["Fournisseurs : 24 ÷ 0,8 = 30 jours", "60 + 50 − 30 = 80 jours"] },
+     { q: "Trésorerie libérée en ramenant le DSO à 45 jours (M€) ?", a: 15, u: "M€", tol: 0.2, e: "15*365/365", m: ["15 jours × 1 M€ = 15 M€"] }],
+    "80 jours de cycle. Le levier le plus simple est le DSO : 15 jours de moins libèrent 15 M€ une fois pour toutes.");
+
+  K("X082", 17, "Jouets", "Un besoin de trésorerie saisonnier",
+    "Un fabricant de jouets fait 60 % de son CA en fin d'année. Ses clients paient à 60 jours.",
+    "« Quand le besoin de trésorerie est-il au plus haut, et de combien ? »",
+    [B("Encaissements et décaissements par trimestre", "M€", ["T1", "T2", "T3", "T4"], [{ n: "Encaissements", v: [30, 10, 10, 30] }, { n: "Décaissements", v: [15, 20, 25, 20] }], "Trésorerie de départ : 0. Décaissements = production et frais.")],
+    [{ q: "Trésorerie cumulée en fin de T3 (M€) ?", o: ["Cumuler encaissements − décaissements trimestre par trimestre et chercher le point bas", "Total encaissements − total décaissements", "Regarder le T4 seulement", "Encaissements du T1 seulement"], ok: 0,
+       a: -10, u: "M€", tol: 0.2, e: "(30-15)+(10-20)+(10-25)", m: ["T1 : +15", "T2 : −10 → +5", "T3 : −15 → −10"] },
+     { q: "Trésorerie cumulée en fin d'année (M€) ?", a: 0, u: "M€", tol: 0.2, e: "-10+(30-20)", m: ["−10 + 10 = 0"] },
+     { q: "Quand est le besoin maximal ?", o: ["Fin du T3 : on produit pour Noël sans encore être payé", "Fin du T1", "Fin du T4", "Il n'y a pas de besoin : l'année est à l'équilibre"], ok: 0, m: ["Le point bas est −10 M€ fin T3", "L'équilibre annuel cache un trou en cours d'année"] }],
+    "L'année est à l'équilibre, mais il faut financer 10 M€ fin septembre (ligne de crédit saisonnière). Leviers : produire plus tard, faire payer les clients plus tôt.");
+
+  K("X083", 17, "Industrie", "Accepter l'escompte pour paiement anticipé ?",
+    "Un fournisseur propose : 2 % de remise si l'on paie à 10 jours au lieu de 60. Le client emprunte à 6 % par an.",
+    "« Faut-il accepter l'escompte ? »",
+    [T("Conditions", "", ["Indicateur", "Valeur"], [["Remise pour paiement anticipé", "2 %"], ["Paiement anticipé", "10 jours"], ["Paiement normal", "60 jours"], ["Coût de la dette du client", "6 % / an"], ["Achats annuels concernés", "50 M€"]])],
+    [{ q: "Gain annuel de la remise (M€) ?", o: ["Comparer le rendement annualisé de la remise au coût de la dette", "Comparer 2 % et 6 % directement", "Comparer 10 et 60 jours", "Calculer 2 % × 60"], ok: 0,
+       a: 1, u: "M€", tol: 0.02, e: "50*0.02", m: ["2 % × 50 M€ = 1 M€"] },
+     { q: "Rendement annualisé de la remise (%) ?", a: 14.6, u: "%", tol: 0.5, e: "2*365/50", m: ["On gagne 2 % pour payer 50 jours plus tôt", "Il y a 365 ÷ 50 ≈ 7,3 périodes de 50 jours dans l'année", "2 % × 7,3 ≈ 14,6 %"], p: "Comparer 2 % et 6 % : la remise est gagnée sur 50 jours, pas sur un an." },
+     { q: "Coût du financement de ces 50 jours d'avance (M€) ?", a: 0.41, u: "M€", tol: 0.02, e: "50*0.06*50/365", m: ["50 M€ × 6 % × 50 ÷ 365", "≈ 3 M€ × 0,137 ≈ 0,41 M€"] }],
+    "Oui : la remise rapporte l'équivalent de 15 % par an, bien plus que les 6 % de la dette. Gain net : environ 0,6 M€ par an.");
+
+  K("X084", 17, "Pièces détachées", "Trop de stock ?",
+    "Un distributeur de pièces détachées automobiles a 360 M€ de coût des ventes.",
+    "« Le stock est-il trop élevé ? »",
+    [T("Stock", "", ["", "Client", "Meilleur concurrent"], [["Stock (M€)", "120", "–"], ["Coût des ventes (M€)", "360", "–"], ["Rotation du stock (fois par an)", "?", "4,5"]], "Coût de détention du stock : 15 % par an (financement, entrepôt, obsolescence).")],
+    [{ q: "Rotation du stock du client ?", o: ["Rotation = coût des ventes ÷ stock, puis stock cible", "Stock ÷ coût des ventes", "Stock ÷ CA", "CA ÷ coût des ventes"], ok: 0,
+       a: 3, u: "fois", tol: 0.05, e: "360/120", m: ["360 ÷ 120 = 3 fois par an (4 mois de stock)"] },
+     { q: "Stock à la rotation du concurrent (M€) ?", a: 80, u: "M€", tol: 0.5, e: "360/4.5", m: ["360 ÷ 4,5 = 80 M€"] },
+     { q: "Économie annuelle de coût de détention (M€) ?", a: 6, u: "M€", tol: 0.1, e: "(120-80)*0.15", m: ["40 M€ de stock en moins × 15 % = 6 M€ par an", "Plus 40 M€ de cash libérés une fois"] }],
+    "Le stock est trop haut d'un tiers. Le ramener à 80 M€ libère 40 M€ de cash et économise 6 M€ par an. Attention au taux de service : une pièce manquante fait perdre la vente.");
+
+  K("X085", 17, "Logiciels et services", "La croissance consomme du cash",
+    "Une entreprise rentable croît vite. Son BFR représente 25 % du CA.",
+    "« Nous sommes rentables mais notre trésorerie baisse. Pourquoi ? »",
+    [T("Compte simplifié", "M€", ["", "N−1", "N"], [["CA", "100", "120"], ["Résultat net", "5", "6"], ["BFR (25 % du CA)", "25", "30"], ["Investissements", "–", "8"]], "On prend le résultat net comme approximation du cash généré avant BFR et investissements.")],
+    [{ q: "Hausse du CA (M€) ?", o: ["Calculer l'augmentation du BFR créée par la croissance", "Regarder seulement le résultat net", "Comparer CA et résultat", "Additionner résultat et BFR"], ok: 0,
+       a: 20, u: "M€", tol: 0.2, e: "120-100", m: ["120 − 100 = 20 M€"] },
+     { q: "Hausse du BFR (M€) ?", a: 5, u: "M€", tol: 0.1, e: "20*0.25", m: ["20 × 25 % = 5 M€"] },
+     { q: "Variation de trésorerie de l'année (M€) ?", a: -7, u: "M€", tol: 0.1, e: "6-5-8", m: ["6 − 5 − 8 = −7 M€"] }],
+    "La croissance absorbe presque tout le résultat (5 sur 6) dans le BFR. Avec les investissements, la trésorerie baisse de 7 M€. Il faut soit financer la croissance, soit réduire le BFR (facturation plus rapide).");
+
+  // ================= 18. Effet mix =================
+  K("X086", 18, "Santé", "Quel hôpital est le meilleur ?",
+    "Un ministère compare la mortalité de deux hôpitaux.",
+    "« L'hôpital A a plus de décès en moyenne. Est-il moins bon ? »",
+    [T("Taux de mortalité par type de patient", "", ["", "A : patients", "A : mortalité", "B : patients", "B : mortalité"], [["Cas légers", "100", "1 %", "800", "2 %"], ["Cas graves", "900", "8 %", "200", "10 %"]])],
+    [{ q: "Taux de mortalité global de A (%) ?", o: ["Comparer catégorie par catégorie, et calculer les moyennes pondérées", "Comparer les moyennes globales seulement", "Comparer les nombres de patients", "Regarder les cas légers seulement"], ok: 0,
+       a: 7.3, u: "%", tol: 0.1, e: "(100*0.01+900*0.08)/1000*100", m: ["1 + 72 = 73 décès sur 1 000", "7,3 %"] },
+     { q: "Taux de mortalité global de B (%) ?", a: 3.6, u: "%", tol: 0.1, e: "(800*0.02+200*0.1)/1000*100", m: ["16 + 20 = 36 décès sur 1 000", "3,6 %"] },
+     { q: "Quel hôpital est meilleur ?", o: ["A : il fait mieux dans chaque catégorie ; il a juste plus de cas graves", "B : sa moyenne est deux fois plus basse", "Les deux sont équivalents", "On ne peut rien dire"], ok: 0, m: ["Cas légers : 1 % contre 2 %", "Cas graves : 8 % contre 10 %", "La moyenne de A est haute parce que 90 % de ses patients sont graves"] }],
+    "A est meilleur dans chaque catégorie, mais sa moyenne est double parce qu'il soigne surtout des cas graves. C'est un effet mix : toujours comparer à mix égal avant de conclure.");
+
+  K("X087", 18, "Ressources humaines", "Le salaire moyen a augmenté, et pourtant…",
+    "Une entreprise constate que son salaire moyen a nettement augmenté. Elle n'a pourtant augmenté personne.",
+    "« Comment l'expliquer ? »",
+    [T("Effectifs et salaires", "", ["Catégorie", "Salaire (k€)", "Effectif N−1", "Effectif N"], [["Ouvriers", "30", "600", "400"], ["Cadres", "60", "400", "600"]])],
+    [{ q: "Salaire moyen N−1 (k€) ?", o: ["Moyennes pondérées par les effectifs, avant et après", "Moyenne simple 30 et 60", "Salaire des cadres", "Masse salariale ÷ 2"], ok: 0,
+       a: 42, u: "k€", tol: 0.1, e: "(600*30+400*60)/1000", m: ["0,6 × 30 + 0,4 × 60 = 18 + 24 = 42 k€"] },
+     { q: "Salaire moyen N (k€) ?", a: 48, u: "k€", tol: 0.1, e: "(400*30+600*60)/1000", m: ["0,4 × 30 + 0,6 × 60 = 12 + 36 = 48 k€"] },
+     { q: "Hausse du salaire moyen (%) ?", a: 14.3, u: "%", tol: 0.3, e: "(48-42)/42*100", m: ["6 ÷ 42 ≈ 14 %", "Tout est un effet mix : aucun salaire n'a bougé"] }],
+    "Le salaire moyen monte de 14 % sans aucune augmentation : la part des cadres est passée de 40 à 60 %. Un indicateur moyen bouge avec le mix ; il faut le décomposer en effet taux et effet mix.");
+
+  K("X088", 18, "Agroalimentaire", "La marge baisse alors que chaque produit fait mieux",
+    "Un fabricant vend deux gammes. Sa marge moyenne baisse alors que la marge de chaque gamme monte.",
+    "« Le directeur commercial ne comprend pas. Explique-lui. »",
+    [T("Gammes", "", ["Gamme", "Marge N−1", "Part du CA N−1", "Marge N", "Part du CA N"], [["Premium", "50 %", "50 %", "52 %", "20 %"], ["Standard", "20 %", "50 %", "21 %", "80 %"]])],
+    [{ q: "Marge moyenne N−1 (%) ?", o: ["Calculer les moyennes pondérées, puis séparer effet mix et effet taux", "Moyenne simple des marges", "Regarder la gamme premium seule", "Comparer les parts de CA seules"], ok: 0,
+       a: 35, u: "%", tol: 0.1, e: "0.5*50+0.5*20", m: ["0,5 × 50 + 0,5 × 20 = 35 %"] },
+     { q: "Marge moyenne N (%) ?", a: 27.2, u: "%", tol: 0.1, e: "0.2*52+0.8*21", m: ["0,2 × 52 + 0,8 × 21 = 10,4 + 16,8 = 27,2 %"] },
+     { q: "Effet mix seul, aux marges N−1 (points) ?", a: -9, u: "points", tol: 0.1, e: "(0.2*50+0.8*20)-35", m: ["Aux marges N−1 avec le mix N : 0,2 × 50 + 0,8 × 20 = 26 %", "26 − 35 = −9 points", "Effet taux : 27,2 − 26 = +1,2 point"] }],
+    "Chaque gamme améliore sa marge (+1,2 point d'effet taux), mais la part du premium s'effondre (de 50 à 20 %), ce qui coûte 9 points. La priorité est de comprendre pourquoi le premium a reculé.");
+
+  K("X089", 18, "Hôtellerie", "Le canal de vente coûte cher",
+    "Un hôtel vend ses chambres par trois canaux. Les plateformes prennent une commission.",
+    "« Combien gagnerait-on en faisant passer 20 points de nuits des plateformes au site (60 % → 40 %) ? »",
+    [T("Canaux de vente", "", ["Canal", "Part des nuits", "Prix moyen", "Commission"], [["Site de l'hôtel", "30 %", "120 €", "0 %"], ["Plateformes en ligne", "60 %", "110 €", "18 %"], ["Agences", "10 %", "100 €", "10 %"]], "20 000 nuits vendues par an.")],
+    [{ q: "Revenu net moyen par nuit d'une plateforme (€) ?", o: ["Revenu net par canal, puis effet du changement de mix", "Prix moyen des trois canaux", "Commission moyenne", "Nombre de nuits × 18 %"], ok: 0,
+       a: 90.2, u: "€", tol: 0.2, e: "110*0.82", m: ["110 × 0,82 = 90,2 €"] },
+     { q: "Revenu net moyen par nuit, tous canaux (€) ?", a: 99.1, u: "€", tol: 0.3, e: "0.3*120+0.6*90.2+0.1*90", m: ["Agences : 100 × 0,9 = 90 €", "0,3 × 120 + 0,6 × 90,2 + 0,1 × 90", "= 36 + 54,1 + 9 = 99,1 €"] },
+     { q: "Gain annuel si 20 points de nuits passent des plateformes au site (k€) ?", a: 119, u: "k€", tol: 2, e: "20000*0.2*(120-90.2)/1000", m: ["20 % × 20 000 = 4 000 nuits basculent", "Gain par nuit : 120 − 90,2 = 29,8 €", "4 000 × 29,8 ≈ 119 k€"] }],
+    "Une nuit vendue en direct rapporte 30 € de plus qu'une nuit vendue par plateforme. Ramener les plateformes à 40 % rapporte environ 120 k€ par an : programme de fidélité, meilleur prix garanti sur le site.");
+
+  K("X090", 18, "Assurance", "Pourquoi la sinistralité se dégrade",
+    "Un assureur auto voit son ratio sinistres / primes passer de 66 % à 72 %. Les sinistres de chaque segment n'ont pas bougé.",
+    "« Que s'est-il passé, et combien ça coûte ? »",
+    [T("Portefeuille", "", ["Segment", "Ratio sinistres / primes", "Part des primes N−1", "Part des primes N"], [["Jeunes conducteurs", "90 %", "20 %", "40 %"], ["Conducteurs expérimentés", "60 %", "80 %", "60 %"]], "Primes totales : 1 Md€ par an.")],
+    [{ q: "Ratio global N−1 (%) ?", o: ["Moyenne pondérée par les primes, avant et après", "Moyenne simple 90 et 60", "Ratio des jeunes", "Ratio des expérimentés"], ok: 0,
+       a: 66, u: "%", tol: 0.2, e: "0.2*90+0.8*60", m: ["0,2 × 90 + 0,8 × 60 = 18 + 48 = 66 %"] },
+     { q: "Ratio global N (%) ?", a: 72, u: "%", tol: 0.2, e: "0.4*90+0.6*60", m: ["0,4 × 90 + 0,6 × 60 = 36 + 36 = 72 %"] },
+     { q: "Quelle est la cause ?", o: ["Un effet mix : la part des jeunes conducteurs a doublé", "Les sinistres des jeunes ont augmenté", "Les primes ont baissé", "Une fraude"], ok: 0, m: ["Les ratios par segment sont stables", "Seul le poids des jeunes (plus risqués) a changé"] },
+     { q: "Coût annuel de la dégradation (M€) ?", a: 60, u: "M€", tol: 0.5, e: "(0.72-0.66)*1000", m: ["6 points × 1 Md€ = 60 M€"] }],
+    "La dégradation vient du mix : l'assureur a doublé sa part de jeunes conducteurs, probablement avec des prix trop bas. Il faut revoir le tarif des jeunes ou ralentir leur recrutement.");
+
+  // ================= 19. Productivité =================
+  K("X091", 19, "Distribution", "Le CA au mètre carré",
+    "Une enseigne de mode compare deux magasins.",
+    "« Quel magasin est le plus performant ? »",
+    [T("Magasins", "", ["", "Magasin A", "Magasin B"], [["CA (M€)", "6", "8"], ["Surface (m²)", "1 000", "800"], ["Loyer (k€ / an)", "300", "400"]])],
+    [{ q: "CA au m² du magasin A (k€) ?", o: ["Ramener à la surface et comparer le loyer au CA", "Comparer les CA bruts", "Comparer les surfaces", "Comparer les loyers seulement"], ok: 0,
+       a: 6, u: "k€", tol: 0.05, e: "6000/1000", m: ["6 M€ ÷ 1 000 m² = 6 k€/m²"] },
+     { q: "CA au m² du magasin B (k€) ?", a: 10, u: "k€", tol: 0.05, e: "8000/800", m: ["8 M€ ÷ 800 m² = 10 k€/m²"] },
+     { q: "Loyer en % du CA pour A (%) ?", a: 5, u: "%", tol: 0.1, e: "300/6000*100", m: ["300 ÷ 6 000 = 5 %", "B : 400 ÷ 8 000 = 5 % aussi"] }],
+    "B vend 67 % de plus au m², mais son loyer est plus cher : les deux paient 5 % du CA en loyer. B est plus performant en ventes ; A a de la surface en trop (réduire ou densifier l'offre).");
+
+  K("X092", 19, "Conseil", "Le taux de staffing d'un cabinet",
+    "Un cabinet de conseil de 200 consultants veut augmenter son CA sans recruter.",
+    "« Combien de CA en plus si le taux de staffing passe de 70 % à 80 % ? »",
+    [T("Cabinet", "", ["Indicateur", "Valeur"], [["Consultants", "200"], ["Jours facturables par an et par consultant", "200"], ["Taux de staffing", "70 %"], ["Prix moyen d'un jour", "1 200 €"]])],
+    [{ q: "CA actuel (M€) ?", o: ["Consultants × jours × staffing × prix", "Consultants × prix", "Jours × prix", "Consultants × 200 × prix"], ok: 0,
+       a: 33.6, u: "M€", tol: 0.2, e: "200*200*0.7*1200/1e6", m: ["200 × 200 = 40 000 jours", "× 70 % = 28 000 jours facturés", "× 1 200 € = 33,6 M€"] },
+     { q: "CA par consultant (k€) ?", a: 168, u: "k€", tol: 1, e: "200*0.7*1200/1000", m: ["140 jours × 1 200 € = 168 k€"] },
+     { q: "CA supplémentaire à 80 % de staffing (M€) ?", a: 4.8, u: "M€", tol: 0.1, e: "200*200*0.1*1200/1e6", m: ["10 points × 40 000 jours = 4 000 jours", "× 1 200 € = 4,8 M€ (+14 %)"] }],
+    "10 points de staffing = 4,8 M€ de CA en plus, presque sans coût (les consultants sont déjà payés). C'est le premier levier de rentabilité d'un cabinet.");
+
+  K("X093", 19, "Agriculture", "Rendements de deux exploitations",
+    "Un groupe agricole compare deux fermes de blé.",
+    "« Quelle ferme est la plus rentable, et pourquoi ? »",
+    [T("Fermes de blé", "", ["", "Ferme Nord", "Ferme Sud"], [["Surface (ha)", "500", "800"], ["Production (t)", "4 000", "4 800"], ["Coût de production (€ / ha)", "1 000", "700"]], "Prix du blé : 200 € la tonne.")],
+    [{ q: "Rendement de la ferme Nord (t par ha) ?", o: ["Rendement et marge à l'hectare de chaque ferme", "Production totale", "Coût total", "Surface"], ok: 0,
+       a: 8, u: "t/ha", tol: 0.05, e: "4000/500", m: ["4 000 ÷ 500 = 8 t/ha", "Sud : 4 800 ÷ 800 = 6 t/ha"] },
+     { q: "Marge par hectare de la ferme Sud (€) ?", a: 500, u: "€", tol: 2, e: "6*200-700", m: ["6 × 200 = 1 200 €", "− 700 = 500 €/ha"] },
+     { q: "Marge par hectare de la ferme Nord (€) ?", a: 600, u: "€", tol: 2, e: "8*200-1000", m: ["8 × 200 = 1 600 €", "− 1 000 = 600 €/ha"] }],
+    "Nord est plus rentable à l'hectare (600 € contre 500 €) malgré des coûts plus élevés : le rendement compense. La ferme Sud produit plus en total, mais seulement parce qu'elle est plus grande.");
+
+  K("X094", 19, "Automobile", "Productivité des usines",
+    "Un constructeur compare ses deux usines d'assemblage.",
+    "« Combien d'emplois de trop dans l'usine la moins productive ? »",
+    [B("Véhicules produits et effectifs", "", ["Usine A", "Usine B"], [{ n: "Véhicules (k)", v: [300, 200] }, { n: "Salariés (k)", v: [3, 1.6] }], "")],
+    [{ q: "Véhicules par salarié et par an, usine A ?", o: ["Véhicules par salarié, puis effectif à la productivité la meilleure", "Comparer les volumes", "Comparer les effectifs", "Volumes ÷ 2"], ok: 0,
+       a: 100, u: "véhicules", tol: 1, e: "300/3", m: ["300 k ÷ 3 k = 100"] },
+     { q: "Véhicules par salarié et par an, usine B ?", a: 125, u: "véhicules", tol: 1, e: "200/1.6", m: ["200 k ÷ 1,6 k = 125"] },
+     { q: "Effectif de A à la productivité de B ?", a: 2400, u: "salariés", tol: 10, e: "300000/125", m: ["300 000 ÷ 125 = 2 400", "Écart : 3 000 − 2 400 = 600 postes"] }],
+    "L'usine A a 20 % d'effectif de trop par rapport à B (600 postes). Avant de conclure, vérifier les modèles produits (plus complexes ?) et le degré d'automatisation.");
+
+  K("X095", 19, "Pharmacie", "La force de vente",
+    "Un laboratoire compare ses commerciaux à ceux d'un concurrent.",
+    "« Combien de CA rapporte un commercial, et que gagner à s'aligner ? »",
+    [T("Force de vente", "", ["", "Client", "Concurrent"], [["Commerciaux", "200", "150"], ["CA (M€)", "300", "300"], ["Coût d'un commercial (k€ / an)", "100", "100"]])],
+    [{ q: "CA par commercial du client (M€) ?", o: ["CA par commercial, puis effectif nécessaire et économie", "Comparer les effectifs", "Comparer les CA", "Coût × effectif seulement"], ok: 0,
+       a: 1.5, u: "M€", tol: 0.02, e: "300/200", m: ["300 ÷ 200 = 1,5 M€"] },
+     { q: "CA par commercial du concurrent (M€) ?", a: 2, u: "M€", tol: 0.02, e: "300/150", m: ["300 ÷ 150 = 2 M€"] },
+     { q: "Coût commercial pour 1 M€ de CA chez le client (k€) ?", a: 66.7, u: "k€", tol: 0.5, e: "100/1.5", m: ["100 ÷ 1,5 ≈ 67 k€", "Concurrent : 100 ÷ 2 = 50 k€", "S'aligner : 50 commerciaux de moins, 5 M€ par an"] }],
+    "Chaque commercial du client vend 25 % de moins. S'aligner économiserait 5 M€ par an, mais il faut d'abord voir si le portefeuille est comparable (produits plus jeunes, à lancer, qui demandent plus de visites).");
+
+  // ================= 20. Supply chain =================
+  K("X096", 20, "Grande distribution", "Route ou rail ?",
+    "Un distributeur transporte 100 000 tonnes par an sur 500 km entre son entrepôt et ses magasins.",
+    "« Faut-il passer au rail ? »",
+    [T("Coûts de transport", "", ["", "Camion", "Rail"], [["Coût par tonne-km", "0,08 €", "0,05 €"], ["Coût fixe annuel (terminaux)", "–", "500 k€"], ["Délai", "1 jour", "3 jours"]])],
+    [{ q: "Coût par tonne en camion (€) ?", o: ["Coût total de chaque mode sur le volume annuel", "Comparer les coûts par tonne-km seulement", "Comparer les délais", "Coût fixe ÷ volume"], ok: 0,
+       a: 40, u: "€", tol: 0.2, e: "0.08*500", m: ["0,08 × 500 = 40 €/t"] },
+     { q: "Coût total annuel en rail (M€) ?", a: 3, u: "M€", tol: 0.05, e: "(0.05*500*100000+500000)/1e6", m: ["0,05 × 500 = 25 €/t", "25 × 100 000 = 2,5 M€", "+ 0,5 = 3 M€"] },
+     { q: "Économie annuelle du rail (M€) ?", a: 1, u: "M€", tol: 0.05, e: "4-3", m: ["Camion : 40 × 100 000 = 4 M€", "4 − 3 = 1 M€"] }],
+    "Le rail économise 1 M€ par an (−25 %), mais avec 2 jours de plus : il faut plus de stock en magasin. À réserver aux produits non frais.");
+
+  K("X097", 20, "E-commerce", "Un ou deux entrepôts ?",
+    "Un e-commerçant livre 2 M de colis par an. Il hésite à ouvrir un second entrepôt.",
+    "« Le second entrepôt est-il rentable ? »",
+    [T("Deux configurations", "", ["", "1 entrepôt", "2 entrepôts"], [["Coût fixe des entrepôts (M€)", "3,0", "4,5"], ["Coût de livraison moyen par colis", "5,30 €", "4,30 €"]])],
+    [{ q: "Coût total avec un entrepôt (M€) ?", o: ["Coût total de chaque configuration, puis la différence", "Comparer les coûts fixes", "Comparer les coûts de livraison", "Moyenne des coûts"], ok: 0,
+       a: 13.6, u: "M€", tol: 0.05, e: "3+5.3*2", m: ["5,30 × 2 M = 10,6 M€", "+ 3 = 13,6 M€"] },
+     { q: "Coût total avec deux entrepôts (M€) ?", a: 13.1, u: "M€", tol: 0.05, e: "4.5+4.3*2", m: ["4,30 × 2 = 8,6 M€", "+ 4,5 = 13,1 M€"] },
+     { q: "Volume à partir duquel le second entrepôt devient rentable (milliers de colis) ?", a: 1500, u: "k", tol: 10, e: "1.5/1*1000", m: ["1,5 M€ de fixe en plus ÷ 1 € d'économie par colis", "= 1,5 M colis"] }],
+    "Le second entrepôt économise 0,5 M€ par an et devient rentable dès 1,5 M de colis. Il raccourcit aussi les délais, ce qui peut augmenter les ventes.");
+
+  K("X098", 20, "Livraison à domicile", "Le coût des livraisons ratées",
+    "Un transporteur livre 10 000 colis par jour. Un colis raté est représenté le lendemain.",
+    "« Combien coûte une livraison ratée ? Et faut-il installer des consignes ? »",
+    [T("Activité", "", ["Indicateur", "Valeur"], [["Colis à livrer par jour", "10 000"], ["Taux de réussite au premier passage", "85 %"], ["Coût d'un passage", "4 €"]], "On suppose que tous les colis sont livrés au second passage.")],
+    [{ q: "Passages par jour ?", o: ["Compter les passages, premier et second", "Colis × 85 %", "Colis seulement", "Colis × 2"], ok: 0,
+       a: 11500, u: "passages", tol: 10, e: "10000*1.15", m: ["10 000 premiers passages", "+ 15 % de seconds = 1 500", "11 500 passages"] },
+     { q: "Coût réel par colis livré (€) ?", a: 4.6, u: "€", tol: 0.02, e: "11500*4/10000", m: ["11 500 × 4 = 46 000 €", "÷ 10 000 = 4,60 €"] },
+     { q: "Économie par jour si le taux passe à 95 % (€) ?", a: 4000, u: "€", tol: 10, e: "(0.15-0.05)*10000*4", m: ["10 points × 10 000 = 1 000 passages en moins", "× 4 € = 4 000 € par jour"] }],
+    "Les échecs de livraison coûtent 15 % de plus par colis. Passer à 95 % économise 4 000 € par jour, environ 1,2 M€ par an : de quoi financer un réseau de consignes.");
+
+  K("X099", 20, "Industrie", "Faire ou faire faire ?",
+    "Un fabricant de vélos produit lui-même ses roues. Un sous-traitant propose de les fournir à 40 € pièce.",
+    "« Faut-il sous-traiter les roues ? »",
+    [T("Coût de production interne d'une roue", "€", ["Poste", "Coût"], [["Matières", "20"], ["Main-d'œuvre directe", "12"], ["Frais fixes de l'atelier (répartis)", "12"], ["Total", "44"]], "100 000 roues par an. Si l'on sous-traite, 50 % des frais fixes de l'atelier disparaissent.")],
+    [{ q: "Coût évitable par roue si l'on sous-traite (€) ?", o: ["Ne compter que les coûts qui disparaissent vraiment", "Comparer 44 € et 40 €", "Comparer 20 € et 40 €", "Comparer 32 € et 40 €"], ok: 0,
+       a: 38, u: "€", tol: 0.1, e: "20+12+12*0.5", m: ["Matières 20 + main-d'œuvre 12 + la moitié des fixes 6 = 38 €"], p: "Comparer 44 € à 40 € : la moitié des frais fixes resterait à payer." },
+     { q: "Surcoût par roue si l'on sous-traite (€) ?", a: 2, u: "€", tol: 0.1, e: "40-38", m: ["40 − 38 = 2 €"] },
+     { q: "Surcoût annuel (k€) ?", a: 200, u: "k€", tol: 2, e: "2*100000/1000", m: ["2 € × 100 000 = 200 k€"] }],
+    "En apparence la sous-traitance économise 4 € par roue ; en réalité elle coûte 2 € de plus (200 k€ par an), car la moitié des frais fixes reste. Ne sous-traiter que si l'atelier peut être réutilisé.");
+
+  K("X100", 20, "Import", "Remplir mieux les conteneurs",
+    "Un importateur fait venir 2 M de cartons de produits d'Asie par an. Un conteneur coûte 3 000 $.",
+    "« Un nouvel emballage permet de mettre 1 500 cartons par conteneur au lieu de 1 200. Combien gagne-t-on ? »",
+    [T("Transport maritime", "", ["Indicateur", "Actuel", "Nouvel emballage"], [["Cartons par conteneur", "1 200", "1 500"], ["Coût d'un conteneur", "3 000 $", "3 000 $"], ["Surcoût d'emballage par carton", "–", "0,30 $"]], "Volume : 2 M de cartons par an.")],
+    [{ q: "Coût de transport par carton aujourd'hui ($) ?", o: ["Coût par carton avant et après, puis gain net de l'emballage", "Comparer le nombre de conteneurs seulement", "Comparer 1 200 et 1 500", "Coût du conteneur ÷ 2"], ok: 0,
+       a: 2.5, u: "$", tol: 0.02, e: "3000/1200", m: ["3 000 ÷ 1 200 = 2,50 $"] },
+     { q: "Coût de transport par carton avec le nouvel emballage ($) ?", a: 2, u: "$", tol: 0.02, e: "3000/1500", m: ["3 000 ÷ 1 500 = 2,00 $"] },
+     { q: "Gain annuel net ($ k) ?", a: 400, u: "k$", tol: 3, e: "(2.5-2-0.3)*2000000/1000", m: ["Gain transport : 0,50 $ par carton", "− 0,30 $ d'emballage = 0,20 $", "× 2 M = 400 k$"] }],
+    "Le nouvel emballage rapporte 400 k$ par an (0,20 $ par carton), et réduit de 20 % le nombre de conteneurs (1 667 → 1 333), donc le CO₂. Vérifier qu'il protège aussi bien les produits.");
+})(EXDATA);
+if (typeof module !== "undefined") module.exports = EXDATA;
+
+</script>
+<script>
+/* MathDrill — module « Exhibits » : 100 mini-cases enchaînés sur des exhibits (tableaux, graphiques).
+   Données : EXDATA (exdata1..4.js). Module autonome : stockage mathdrill.exhibits.v1, inclus dans la sauvegarde. */
+var EXHIBITS = (function () {
+  "use strict";
+  var KEY = "mathdrill.exhibits.v1";
+  var D = typeof EXDATA !== "undefined" ? EXDATA : { cases: [], fam: {} };
+  var $ = function (id) { return document.getElementById(id); };
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function escH(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fnum(n, dec) {
+    if (typeof n !== "number" || !isFinite(n)) return String(n);
+    var d = dec != null ? dec : (Math.abs(n) >= 100 || n === Math.round(n) ? 0 : Math.abs(n) >= 10 ? 1 : 2);
+    var s = Math.abs(n).toFixed(d).split("."), i = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+    var r = i + (s[1] && +s[1] ? "," + s[1].replace(/0+$/, "") : "");
+    return (n < 0 ? "−" : "") + r;
+  }
+
+  // ---------- stockage ----------
+  var X = null;
+  function blank() { return { v: 1, done: {}, prefs: { fam: 0 } }; }
+  function load() {
+    try { X = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { X = null; }
+    if (!X || !X.done) X = blank();
+    X.prefs = X.prefs || { fam: 0 };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(X)); } catch (e) {} }
+  function exportData() { if (!X) load(); return X; }
+  function importData(o) {
+    if (!X) load();
+    if (!o || !o.done) return 0;
+    var n = 0;
+    Object.keys(o.done).forEach(function (id) {
+      var a = X.done[id], b = o.done[id];
+      if (!b) return;
+      if (!a) { X.done[id] = b; n++; return; }
+      // union : on garde le meilleur résultat et le total d'essais
+      var best = (b.ok / (b.n || 1)) > (a.ok / (a.n || 1)) ? b : a;
+      X.done[id] = { at: Math.max(a.at || 0, b.at || 0), ok: best.ok, n: best.n, tries: Math.max(a.tries || 1, b.tries || 1) };
+    });
+    save();
+    return n;
+  }
+  function statusOf(id) {
+    var d = X.done[id];
+    if (!d) return "";
+    return d.ok === d.n ? "green" : d.ok >= d.n / 2 ? "orange" : "red";
+  }
+
+  // ---------- rendu des exhibits (SVG) ----------
+  var PAL = ["var(--acc)", "var(--orange)", "var(--green)", "#8a6fd1", "var(--grey)"];
+  function wrapTxt(s, max) {
+    var w = String(s).split(" "), lines = [], cur = "";
+    w.forEach(function (x) { if ((cur + " " + x).trim().length > max && cur) { lines.push(cur); cur = x; } else cur = (cur + " " + x).trim(); });
+    if (cur) lines.push(cur);
+    return lines.slice(0, 3);
+  }
+  function txt(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.fs || 11) + '" fill="' + (o.fill || "var(--ink)") + '" text-anchor="' + (o.a || "middle") + '"' + (o.b ? ' font-weight="700"' : "") + ">" + escH(s) + "</text>";
+  }
+  function head(x) {
+    return '<div class="exh-t">' + escH(x.t) + (x.u ? ' <span class="small">(' + escH(x.u) + ")</span>" : "") + "</div>";
+  }
+  function foot(x) { return x.n ? '<div class="small exh-n">' + escH(x.n) + "</div>" : ""; }
+  function isNumCell(s) { return /^[−\-+]?[\d\s  .,]+\s?(%|€|\$|k€|M€|Md€|×|x|ans|jours|h)?$/.test(String(s).trim()) || /^[\d,.]+\s?(€|\$)?\s?\/\s?\w+/.test(String(s).trim()); }
+  function renderTable(x) {
+    var h = head(x) + '<div class="tblwrap"><table class="ex"><thead><tr>';
+    x.h.forEach(function (c, j) { h += "<th" + (j ? ' class="n"' : "") + ">" + escH(c) + "</th>"; });
+    h += "</tr></thead><tbody>";
+    x.r.forEach(function (r) {
+      var tot = /^total/i.test(String(r[0]));
+      h += "<tr" + (tot ? ' style="font-weight:700"' : "") + ">";
+      r.forEach(function (c, j) { h += "<td" + (j && (isNumCell(c) || c === "–" || c === "?") ? ' class="n"' : "") + ">" + escH(c) + "</td>"; });
+      h += "</tr>";
+    });
+    return h + "</tbody></table></div>" + foot(x);
+  }
+  function legend(s) {
+    if (s.length < 2) return "";
+    return '<div class="exh-leg">' + s.map(function (se, i) { return '<span><i style="background:' + PAL[i % PAL.length] + '"></i>' + escH(se.n) + "</span>"; }).join("") + "</div>";
+  }
+  function vbars(cats, series, dec, stack) {
+    var W = 310, H = 200, top = 20, bot = 40, left = 8, right = 8;
+    var max = 0;
+    cats.forEach(function (_, i) {
+      if (stack) { var t = 0; series.forEach(function (s) { t += s.v[i]; }); max = Math.max(max, t); }
+      else series.forEach(function (s) { max = Math.max(max, s.v[i]); });
+    });
+    max = max || 1;
+    var ph = H - top - bot, cw = (W - left - right) / cats.length, g = '<svg viewBox="0 0 ' + W + " " + H + '" class="exh-svg" role="img">';
+    g += '<line x1="' + left + '" y1="' + (H - bot) + '" x2="' + (W - right) + '" y2="' + (H - bot) + '" stroke="var(--line)"/>';
+    cats.forEach(function (c, i) {
+      var x0 = left + i * cw;
+      if (stack) {
+        var bw = Math.min(70, cw * 0.55), bx = x0 + (cw - bw) / 2, y = H - bot, tot = 0;
+        series.forEach(function (s, k) {
+          var v = s.v[i], hh = v / max * ph; tot += v;
+          if (v > 0) {
+            g += '<rect x="' + bx + '" y="' + (y - hh) + '" width="' + bw + '" height="' + hh + '" fill="' + PAL[k % PAL.length] + '" stroke="var(--card)" stroke-width="1"/>';
+            if (hh > 13) g += txt(bx + bw / 2, y - hh / 2 + 4, fnum(v, dec), { fs: 10, fill: "#fff", b: 1 });
+          }
+          y -= hh;
+        });
+        g += txt(bx + bw / 2, y - 5, fnum(tot, dec), { b: 1 });
+      } else {
+        var n = series.length, gw = cw * 0.78, bw2 = Math.min(46, gw / n), gx = x0 + (cw - bw2 * n) / 2;
+        series.forEach(function (s, k) {
+          var v = s.v[i], hh = Math.max(0, v) / max * ph, bx2 = gx + k * bw2;
+          g += '<rect x="' + (bx2 + 1) + '" y="' + (H - bot - hh) + '" width="' + (bw2 - 2) + '" height="' + hh + '" rx="2" fill="' + PAL[k % PAL.length] + '"/>';
+          g += txt(bx2 + bw2 / 2, H - bot - hh - 5, fnum(v, dec), { fs: n > 2 ? 9.5 : 11, b: 1 });
+        });
+      }
+      wrapTxt(c, Math.max(6, Math.floor(cw / 6.2))).forEach(function (l, j) { g += txt(x0 + cw / 2, H - bot + 14 + j * 12, l, { fill: "var(--mute)" }); });
+    });
+    return g + "</svg>";
+  }
+  function hbars(cats, s, dec) {
+    var W = 300, rowH = 30, lw = 105, H = cats.length * rowH + 8, max = 0;
+    s.v.forEach(function (v) { max = Math.max(max, v); });
+    var pw = W - lw - 56, g = '<svg viewBox="0 0 ' + W + " " + H + '" class="exh-svg" role="img">';
+    cats.forEach(function (c, i) {
+      var y = 4 + i * rowH, w = s.v[i] / (max || 1) * pw;
+      g += txt(lw - 6, y + rowH / 2 + 4, c, { a: "end", fs: 11.5 });
+      g += '<rect x="' + lw + '" y="' + (y + 5) + '" width="' + w + '" height="' + (rowH - 10) + '" rx="2" fill="' + PAL[0] + '"/>';
+      g += txt(lw + w + 5, y + rowH / 2 + 4, fnum(s.v[i], dec), { a: "start", b: 1 });
+    });
+    return g + "</svg>";
+  }
+  function renderBars(x) {
+    var h = head(x);
+    if (x.hz && x.s.length === 1) return h + hbars(x.x, x.s[0], x.dec) + foot(x);
+    if (!x.stack && x.s.length > 1) {
+      var mx = x.s.map(function (s) { return Math.max.apply(null, s.v.map(Math.abs)) || 1; });
+      var ratio = Math.max.apply(null, mx) / Math.min.apply(null, mx);
+      if (ratio > 4 || x.s.some(function (s) { return /\(/.test(s.n); })) {
+        // échelles différentes : un petit graphique par série
+        return h + '<div class="exh-multi">' + x.s.map(function (s, k) {
+          return '<div><div class="small" style="font-weight:600">' + escH(s.n) + "</div>" + vbars(x.x, [{ n: s.n, v: s.v }], x.dec, false).replace(/var\(--acc\)/g, PAL[k % PAL.length]) + "</div>";
+        }).join("") + "</div>" + foot(x);
+      }
+    }
+    return h + legend(x.s) + vbars(x.x, x.s, x.dec, x.stack) + foot(x);
+  }
+  function renderLine(x) {
+    var W = 310, H = 190, top = 22, bot = 30, left = 20, right = 20, max = 0, min = Infinity;
+    x.s.forEach(function (s) { s.v.forEach(function (v) { max = Math.max(max, v); min = Math.min(min, v); }); });
+    min = Math.min(0, min);
+    var ph = H - top - bot, n = x.x.length, step = (W - left - right) / Math.max(1, n - 1);
+    function Y(v) { return top + (max - v) / ((max - min) || 1) * ph; }
+    var g = '<svg viewBox="0 0 ' + W + " " + H + '" class="exh-svg" role="img"><line x1="' + left + '" y1="' + Y(min) + '" x2="' + (W - right) + '" y2="' + Y(min) + '" stroke="var(--line)"/>';
+    x.s.forEach(function (s, k) {
+      var pts = s.v.map(function (v, i) { return (left + i * step) + "," + Y(v); }).join(" ");
+      g += '<polyline points="' + pts + '" fill="none" stroke="' + PAL[k % PAL.length] + '" stroke-width="2.5"/>';
+      s.v.forEach(function (v, i) {
+        g += '<circle cx="' + (left + i * step) + '" cy="' + Y(v) + '" r="4" fill="' + PAL[k % PAL.length] + '"/>';
+        g += txt(left + i * step, Y(v) - 9, fnum(v), { b: 1 });
+      });
+    });
+    x.x.forEach(function (c, i) { g += txt(left + i * step, H - 10, c, { fill: "var(--mute)" }); });
+    return head(x) + legend(x.s) + g + "</svg>" + foot(x);
+  }
+  function renderWaterfall(x) {
+    var W = 300, rowH = 30, lw = 118, H = x.p.length * rowH + 8, run = 0, segs = [], lo = 0, hi = 0;
+    x.p.forEach(function (p) {
+      var a, b;
+      if (p[2] === "t") { a = 0; b = p[1]; run = p[1]; }
+      else { a = run; b = run + p[1]; run = b; }
+      segs.push({ l: p[0], v: p[1], a: a, b: b, t: p[2] === "t" });
+      lo = Math.min(lo, a, b); hi = Math.max(hi, a, b);
+    });
+    var pw = W - lw - 50, sc = pw / ((hi - lo) || 1);
+    function Xp(v) { return lw + (v - lo) * sc; }
+    var g = '<svg viewBox="0 0 ' + W + " " + H + '" class="exh-svg" role="img">';
+    if (lo < 0) g += '<line x1="' + Xp(0) + '" y1="0" x2="' + Xp(0) + '" y2="' + H + '" stroke="var(--line)"/>';
+    segs.forEach(function (s, i) {
+      var y = 4 + i * rowH, x1 = Xp(Math.min(s.a, s.b)), w = Math.max(1.5, Math.abs(s.b - s.a) * sc);
+      var col = s.t ? "var(--acc)" : s.v >= 0 ? "var(--green)" : "var(--red)";
+      wrapTxt(s.l, 20).slice(0, 2).forEach(function (l, j, arr) { g += txt(lw - 6, y + rowH / 2 + 4 + (j - (arr.length - 1) / 2) * 11, l, { a: "end", fs: 11, b: s.t }); });
+      g += '<rect x="' + x1 + '" y="' + (y + 5) + '" width="' + w + '" height="' + (rowH - 10) + '" rx="2" fill="' + col + '"/>';
+      if (i < segs.length - 1) { var nx = Xp(s.b); g += '<line x1="' + nx + '" y1="' + (y + rowH - 5) + '" x2="' + nx + '" y2="' + (y + rowH + 5) + '" stroke="var(--mute)" stroke-dasharray="2 2"/>'; }
+      var lab = (s.t ? "" : s.v >= 0 ? "+" : "") + fnum(s.v);
+      g += txt(x1 + w + 4, y + rowH / 2 + 4, lab, { a: "start", b: 1, fill: s.t ? "var(--ink)" : col });
+    });
+    return head(x) + g + "</svg>" + foot(x);
+  }
+  function renderExhibit(x) {
+    var body = x.k === "t" ? renderTable(x) : x.k === "b" ? renderBars(x) : x.k === "l" ? renderLine(x) : x.k === "w" ? renderWaterfall(x) : "";
+    return '<div class="exh">' + body + "</div>";
+  }
+
+  // ---------- liste ----------
+  var C = null, keyOn = false;
+  function famOf(f) { return D.fam[f] || ""; }
+  function list() { return D.cases.filter(function (c) { return !X.prefs.fam || c.f === X.prefs.fam; }); }
+  function open() { if (!X) load(); if (C && !C.end) renderCase(); else renderList(); }
+  function renderList() {
+    keyOn = false; C = null;
+    var done = Object.keys(X.done).length, good = D.cases.filter(function (c) { return statusOf(c.id) === "green"; }).length;
+    var h = '<h2 style="margin:4px 0 2px">Mini-cases sur exhibits</h2><p class="small">Un contexte, ce que demande l\'intervieweur, un exhibit. À toi de trouver quoi calculer, puis de le calculer de tête.</p>';
+    h += '<div class="kpi"><div><b>' + D.cases.length + "</b><span>cas</span></div><div><b>" + done + "</b><span>faits</span></div><div><b>" + good + "</b><span>sans faute</span></div></div>";
+    h += '<div class="card"><div class="tlbl">Thème</div><select id="exFam" style="width:100%"><option value="0">Tous les thèmes</option>';
+    Object.keys(D.fam).forEach(function (k) {
+      var n = D.cases.filter(function (c) { return c.f === +k; }).length, d = D.cases.filter(function (c) { return c.f === +k && X.done[c.id]; }).length;
+      h += '<option value="' + k + '"' + (X.prefs.fam === +k ? " selected" : "") + ">" + escH(D.fam[k]) + " (" + d + "/" + n + ")</option>";
+    });
+    h += '</select><div class="row" style="margin-top:10px"><button class="pri" id="exRand">Un cas pas encore fait</button><button id="exAny">Au hasard</button></div></div>';
+    var L = list();
+    h += '<div class="plist">' + L.map(function (c) {
+      var st = statusOf(c.id), d = X.done[c.id];
+      return '<button data-id="' + c.id + '"><span class="dot ' + st + '"></span><span class="nm">' + escH(c.t) + '<br><span class="meta">' + escH(c.sec) + (X.prefs.fam ? "" : " · " + escH(famOf(c.f))) + (d ? " · " + d.ok + "/" + d.n : "") + "</span></span></button>";
+    }).join("") + "</div>";
+    $("exBody").innerHTML = h;
+    $("exFam").onchange = function () { X.prefs.fam = +this.value; save(); renderList(); };
+    each("#exBody .plist button", function (b) { b.onclick = function () { start(b.dataset.id); }; });
+    function pick(onlyNew) {
+      var pool = list().filter(function (c) { return !onlyNew || !X.done[c.id]; });
+      if (!pool.length) pool = list();
+      start(pool[Math.floor(Math.random() * pool.length)].id);
+    }
+    $("exRand").onclick = function () { pick(true); };
+    $("exAny").onclick = function () { pick(false); };
+  }
+
+  // ---------- un cas ----------
+  function byId(id) { for (var i = 0; i < D.cases.length; i++) if (D.cases[i].id === id) return D.cases[i]; return null; }
+  function shuffledIdx(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+  function start(id) {
+    var c = byId(id); if (!c) return;
+    C = { c: c, i: 0, res: [], phase: "", val: "", end: false, ord: c.st.map(function (s) { return s.o ? shuffledIdx(s.o.length) : null; }), exOpen: true };
+    window.scrollTo(0, 0);
+    renderCase();
+  }
+  function tolOf(s) { return s.tol === "r1" ? Math.abs(s.a) * 0.01 : s.tol === "r2" ? Math.abs(s.a) * 0.02 : (s.tol || 0); }
+  function caseHead(c) {
+    var h = '<div class="topbar"><span>' + escH(famOf(c.f)) + '</span><button class="link" id="exList">Liste</button></div>';
+    h += '<h2 style="margin:4px 0 6px">' + escH(c.t) + ' <span class="small">· ' + escH(c.sec) + "</span></h2>";
+    h += '<div class="ctx">' + escH(c.c) + "</div>";
+    h += '<div class="exh-ask"><span class="lbl">L\'intervieweur</span>' + escH(c.ask) + "</div>";
+    h += '<details class="exh-box" id="exBox"' + (C.exOpen ? " open" : "") + "><summary>Exhibit" + (c.x.length > 1 ? "s" : "") + "</summary>" + c.x.map(renderExhibit).join("") + "</details>";
+    return h;
+  }
+  function doneSteps(c) {
+    var h = "";
+    for (var i = 0; i < C.i; i++) {
+      var s = c.st[i], r = C.res[i];
+      h += '<div class="exh-done"><span class="' + (r.ok ? "check" : "small") + '">' + (r.ok ? "✓" : "✗") + "</span> " + escH(s.q) + (typeof s.a === "number" ? " <b>" + fnum(s.a) + " " + escH(s.u || "") + "</b>" : "") + "</div>";
+    }
+    return h;
+  }
+  function renderCase() {
+    var c = C.c;
+    if (C.i >= c.st.length) return finish();
+    var s = c.st[C.i];
+    if (!C.phase) C.phase = s.o ? "mcq" : "num";
+    var h = caseHead(c) + doneSteps(c);
+    h += '<div class="card"><div class="topbar"><span>Question ' + (C.i + 1) + " / " + c.st.length + "</span></div>";
+    h += '<div class="q">' + escH(s.q) + "</div>";
+    if (C.phase === "mcq") {
+      h += '<p class="small">' + (C.i === 0 ? "D'abord : que faut-il calculer ?" : "Choisis la bonne réponse.") + "</p>";
+      h += C.ord[C.i].map(function (j) { return '<button class="opt" data-j="' + j + '">' + escH(s.o[j]) + "</button>"; }).join("");
+      h += '<div id="exRes"></div>';
+    } else if (C.phase === "num") {
+      if (C.mcqNote) h += C.mcqNote;
+      h += (s.h ? '<button class="link" id="exHint">Indice : que calculer ?</button><div id="exHintBox"></div>' : "");
+      h += '<div class="disp"><span class="val empty" id="exVal">ta réponse</span><span class="u">' + escH(s.u || "") + "</span></div>";
+      h += '<div class="pad">' + ["7", "8", "9", "⌫", "4", "5", "6", "±", "1", "2", "3", "OK", "0", ","].map(function (k) {
+        return '<button class="' + (k === "OK" ? "ok" : k === "⌫" || k === "±" || k === "," ? "op" : "") + '" data-k="' + k + '"' + (k === "0" ? ' style="grid-column:1 / span 2"' : "") + ">" + k + "</button>";
+      }).join("") + "</div>";
+      h += '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" id="exSkip">Je ne sais pas</button></div><div id="exRes"></div>';
+    } else h += '<div id="exRes"></div>';
+    h += "</div>";
+    $("exBody").innerHTML = h;
+    bindHead();
+    if (C.phase === "mcq") {
+      each("#exBody .opt", function (b) { b.onclick = function () { answerMcq(+b.dataset.j); }; });
+      keyOn = false;
+    } else if (C.phase === "num") {
+      C.val = "";
+      each("#exBody .pad button", function (b) { b.onclick = function () { press(b.dataset.k); }; });
+      $("exSkip").onclick = function () { judgeNum(null); };
+      if ($("exHint")) $("exHint").onclick = function () { $("exHintBox").innerHTML = '<div class="tip">' + escH(s.h) + "</div>"; this.remove(); C.hint = true; };
+      keyOn = true;
+    }
+  }
+  function bindHead() {
+    $("exList").onclick = function () { C = null; renderList(); window.scrollTo(0, 0); };
+    var box = $("exBox"); if (box) box.ontoggle = function () { C.exOpen = box.open; };
+  }
+  function method(s) {
+    var h = "";
+    if (s.m && s.m.length) h += '<div class="blk"><div class="lbl">De tête</div><ol class="steps">' + s.m.map(function (l) { return "<li>" + escH(l) + "</li>"; }).join("") + "</ol></div>";
+    if (s.p) h += '<div class="tip"><b>Piège :</b> ' + escH(s.p) + "</div>";
+    return h;
+  }
+  function answerMcq(j) {
+    var s = C.c.st[C.i], good = j === s.ok;
+    each("#exBody .opt", function (b) { var k = +b.dataset.j; b.disabled = true; if (k === s.ok) b.classList.add("good"); else if (k === j) b.classList.add("bad"); });
+    if (typeof s.a === "number") {
+      C.mcqOk = good;
+      C.mcqNote = '<div class="res ' + (good ? "ok" : "ko") + '" style="font-weight:400;font-size:14.5px">' + (good ? "Bonne approche : " : "Il fallait : ") + escH(s.o[s.ok]) + "</div>";
+      $("exRes").innerHTML = '<button class="pri big" id="exGo">Calculer</button>';
+      $("exGo").onclick = function () { C.pendingGo = false; C.phase = "num"; renderCase(); };
+      keyOn = true; C.pendingGo = true;
+    } else {
+      C.res[C.i] = { ok: good };
+      $("exRes").innerHTML = '<div class="res ' + (good ? "ok" : "ko") + '">' + (good ? "Juste" : "Non") + '<div class="sub">' + escH(s.o[s.ok]) + "</div></div>" + method(s) + '<button class="pri big" id="exNext">Suite</button>';
+      $("exNext").onclick = next;
+      keyOn = true; C.locked = true;
+    }
+  }
+  function paint() { var v = $("exVal"); if (!v) return; v.textContent = C.val ? C.val.replace(/^-/, "−") : "ta réponse"; v.classList.toggle("empty", !C.val); }
+  function press(k) {
+    if (C.pendingGo) { if (k === "OK") { C.pendingGo = false; C.phase = "num"; renderCase(); } return; }
+    if (C.locked) { if (k === "OK") next(); return; }
+    if (C.phase !== "num") return;
+    if (k === "OK") { if (C.val && C.val !== "-" && C.val !== ",") judgeNum(parseFloat(C.val.replace(",", "."))); return; }
+    if (k === "⌫") C.val = C.val.slice(0, -1);
+    else if (k === "±") C.val = C.val.charAt(0) === "-" ? C.val.slice(1) : "-" + C.val;
+    else if (k === ",") { if (C.val.indexOf(",") < 0) C.val = (C.val === "" || C.val === "-" ? C.val + "0" : C.val) + ","; }
+    else if (C.val.replace(/[-,]/g, "").length < 9) C.val = (C.val === "0" ? "" : C.val === "-0" ? "-" : C.val) + k;
+    paint();
+  }
+  function judgeNum(g) {
+    var s = C.c.st[C.i], good = g !== null && !isNaN(g) && Math.abs(g - s.a) <= tolOf(s) + 1e-9;
+    C.res[C.i] = { ok: good, g: g };
+    C.locked = true;
+    each("#exBody .pad button", function (b) { b.disabled = b.dataset.k !== "OK"; });
+    if ($("exSkip")) $("exSkip").remove();
+    var ans = fnum(s.a) + " " + (s.u || "");
+    var h = '<div class="res ' + (good ? "ok" : "ko") + '">' + (good ? "Juste · " + escH(ans) : (g === null ? "" : "Non, pas " + escH(fnum(g)) + ". ") + "Réponse : " + escH(ans));
+    if (!good && s.h && !C.hint) h += '<div class="sub">Que calculer : ' + escH(s.h) + "</div>";
+    h += "</div>" + method(s) + '<button class="pri big" id="exNext">' + (C.i + 1 < C.c.st.length ? "Question suivante" : "Conclusion") + "</button>";
+    $("exRes").innerHTML = h;
+    $("exNext").onclick = next;
+    setTimeout(function () { var r = $("exRes"); if (r && r.scrollIntoView) r.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30);
+  }
+  function next() { C.i++; C.phase = ""; C.locked = false; C.pendingGo = false; C.mcqNote = ""; C.mcqOk = null; C.hint = false; renderCase(); }
+  function finish() {
+    keyOn = false; C.end = true;
+    var c = C.c, ok = C.res.filter(function (r) { return r && r.ok; }).length, n = c.st.length, prev = X.done[c.id];
+    X.done[c.id] = { at: Date.now(), ok: ok, n: n, tries: ((prev && prev.tries) || 0) + 1 };
+    save();
+    var h = caseHead(c) + doneSteps(c);
+    h += '<div class="card"><div class="res ' + (ok === n ? "ok" : "ko") + '">' + ok + " / " + n + " justes</div>";
+    h += '<div class="blk"><div class="lbl">Ce qu\'il fallait conclure (so what)</div><p>' + escH(c.so) + "</p></div></div>";
+    var L = list(), idx = L.indexOf(c), nx = L[(idx + 1) % L.length];
+    h += '<div class="row"><button class="pri" id="exNextCase">Cas suivant</button><button id="exAgain">Refaire ce cas</button><button id="exBack">Liste</button></div>';
+    $("exBody").innerHTML = h;
+    bindHead();
+    $("exNextCase").onclick = function () { start(nx.id); };
+    $("exAgain").onclick = function () { start(c.id); };
+    $("exBack").onclick = function () { C = null; renderList(); window.scrollTo(0, 0); };
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var sec = $("v-exh");
+    if (!keyOn || !C || !sec || sec.classList.contains("hide")) return;
+    var k = e.key;
+    if (/^[0-9]$/.test(k)) press(k);
+    else if (k === "Backspace") press("⌫");
+    else if (k === "Enter") press("OK");
+    else if (k === "," || k === ".") press(",");
+    else if (k === "-") press("±");
+    else return;
+    e.preventDefault();
+  });
+
+  return { open: open, leave: function () { keyOn = false; }, exportData: exportData, importData: importData, renderExhibit: renderExhibit, _load: load, _start: start };
+})();
+if (typeof module !== "undefined") module.exports = EXHIBITS;
+
+</script>
+<script>
 /* MathDrill V3 — interface. Pas de LLM : toutes les réponses viennent des générateurs déterministes. */
 (function () {
   "use strict";
@@ -2313,8 +3812,8 @@ if (typeof module !== "undefined") module.exports = TABLES;
   }
 
   // ======================= NAVIGATION =======================
-  var VIEWS = ["home", "fam", "lesson", "deal", "mod", "run", "end", "tables", "prog", "save"];
-  var TAB = { home: "home", fam: "home", lesson: "home", deal: "deal", mod: "deal", run: "home", end: "home", tables: "tables", prog: "prog", save: "save" };
+  var VIEWS = ["home", "fam", "lesson", "deal", "mod", "run", "end", "tables", "exh", "prog", "save"];
+  var TAB = { home: "home", fam: "home", lesson: "home", deal: "deal", mod: "deal", run: "home", end: "home", tables: "tables", exh: "exh", prog: "prog", save: "save" };
   var cur = "home";
   function show(v) {
     cur = v;
@@ -2324,6 +3823,7 @@ if (typeof module !== "undefined") module.exports = TABLES;
     window.scrollTo(0, 0);
     if (v === "home") renderHome(); if (v === "deal") renderDeal(); if (v === "prog") renderProg(); if (v === "save") renderSave();
     if (typeof TABLES !== "undefined") { if (v === "tables") TABLES.open(); else TABLES.leave(); }
+    if (typeof EXHIBITS !== "undefined") { if (v === "exh") EXHIBITS.open(); else EXHIBITS.leave(); }
   }
   each("#nav button", function (b) { b.onclick = function () { if (run) pauseRun(); show(b.dataset.v); }; });
   each("[data-back]", function (b) { b.onclick = function () { show(b.dataset.back); }; });
@@ -2655,7 +4155,7 @@ if (typeof module !== "undefined") module.exports = TABLES;
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ko); else ko(); } catch (e) { ko(); }
   }
   function fname() { var d = new Date(); return "MathDrill_sauvegarde_" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json"; }
-  function backupJSON() { var o = JSON.parse(E.exportJSON(S.events, null)); o.concepts = S.concepts; o.seen = S.seen; o.prefs = S.prefs; return JSON.stringify(o); }
+  function backupJSON() { var o = JSON.parse(E.exportJSON(S.events, null)); o.concepts = S.concepts; o.seen = S.seen; o.prefs = S.prefs; if (typeof EXHIBITS !== "undefined") o.exh = EXHIBITS.exportData(); return JSON.stringify(o); }
   function renderSave() {
     var last = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / E.DAY) : null;
     var h = '<h2 style="margin-top:4px">Sauvegarde</h2>';
@@ -2680,11 +4180,11 @@ if (typeof module !== "undefined") module.exports = TABLES;
     };
     $("bkCopy").onclick = function () { copyText(backupJSON(), $("cpMsg")); S.lastBackup = Date.now(); save(); };
     function doImport(txt) {
-      var r = E.importJSON(txt, S.events);
+      var r = E.importJSON(txt, S.events), exAdded = 0;
       if (r.error) { $("impMsg").textContent = r.error; return; }
       S.events = r.events;
-      try { var o = JSON.parse(txt); if (o.concepts) Object.keys(o.concepts).forEach(function (k) { S.concepts[k] = S.concepts[k] || o.concepts[k]; }); if (o.seen) Object.keys(o.seen).forEach(function (k) { S.seen[k] = 1; }); } catch (e) {}
-      save(); refold(); $("impMsg").textContent = r.added + " réponse(s) ajoutée(s), " + r.dup + " déjà présente(s)" + (r.bad ? ", " + r.bad + " ignorée(s)" : "") + ".";
+      try { var o = JSON.parse(txt); if (o.concepts) Object.keys(o.concepts).forEach(function (k) { S.concepts[k] = S.concepts[k] || o.concepts[k]; }); if (o.seen) Object.keys(o.seen).forEach(function (k) { S.seen[k] = 1; }); if (o.exh && typeof EXHIBITS !== "undefined") exAdded = EXHIBITS.importData(o.exh); } catch (e) {}
+      save(); refold(); $("impMsg").textContent = r.added + " réponse(s) ajoutée(s), " + r.dup + " déjà présente(s)" + (r.bad ? ", " + r.bad + " ignorée(s)" : "") + (exAdded ? ", " + exAdded + " mini-case(s) d'exhibits ajouté(s)" : "") + ".";
     }
     $("impFile").onchange = function () { var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { doImport(String(rd.result)); }; rd.readAsText(f); };
     $("impGo").onclick = function () { doImport($("impTxt").value); };
